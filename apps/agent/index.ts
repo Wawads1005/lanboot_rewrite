@@ -4,7 +4,7 @@ try {
   const app = await createServer();
   const address = await startServer(app);
 
-  console.log(`Server listening on: unix://${address}`);
+  console.log(`[LOG]: Server listening on: unix://${address}`);
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 
@@ -13,6 +13,6 @@ try {
   }
 } catch (error) {
   if (error instanceof Error) {
-    console.error(`Lanboot: ${error.message}`);
+    console.error(`[ERROR]: ${error.message}`);
   }
 }

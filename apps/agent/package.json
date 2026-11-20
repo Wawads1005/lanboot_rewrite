@@ -2,7 +2,8 @@
   "name": "@lanboot/agent",
   "version": "1.0.0",
   "scripts": {
-    "dev": "tsx --watch ./index.ts"
+    "watch": "tsx --watch ./index.ts",
+    "dev": "sudo -E env \"PATH=$PATH\" pnpm run watch"
   },
   "type": "module",
   "devDependencies": {

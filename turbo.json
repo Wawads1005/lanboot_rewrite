@@ -1,12 +1,13 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "ui": "stream",
+  "ui": "tui",
   "globalEnv": ["NODE_ENV"],
   "tasks": {
     "dev": {
       "env": ["AGENT_*"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "interactive": true
     }
   }
 }
