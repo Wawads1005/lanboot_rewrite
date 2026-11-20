@@ -8,6 +8,7 @@ import {
   KernelFsNode,
   KernelFsStats,
 } from "@/fs/kernel";
+import { KernelFsError, toKernelFsError } from "@/fs/errors";
 
 interface ToFsNodeInput {
   isDirectory(): boolean;
@@ -41,6 +42,31 @@ class NodeFs implements KernelFs {
     this.root = path.resolve(root);
   }
 
+  private async tryCatch<T>(
+    action: string,
+    pathname: string,
+    cb: (absolute: string) => Promise<T>,
+  ): Promise<T> {
+    try {
+      const absolute = this.absolute(pathname);
+      const data = await cb(absolute);
+
+      return data;
+    } catch (error) {
+      if (error instanceof KernelFsError) {
+        throw error;
+      }
+
+      if (error instanceof Error) {
+        if ("code" in error && typeof error.code === "string") {
+          throw toKernelFsError(action, error.code, { cause: error });
+        }
+      }
+
+      throw toKernelFsError(action, "UNSPECIFIED", { cause: error });
+    }
+  }
+
   private absolute(pathname: string): string {
     const absolute = path.resolve(this.root, pathname);
     const relative = path.relative(this.root, absolute);
@@ -50,86 +76,111 @@ class NodeFs implements KernelFs {
       relative.startsWith(`..${path.sep}`) ||
       path.isAbsolute(relative)
     ) {
-      throw new Error(`Path escapes filesystem root: ${pathname}`);
+      throw toKernelFsError("absolute", "EINVAL");
     }
 
     return absolute;
   }
 
   async readdir(pathname: string): Promise<KernelFsEntry[]> {
-    const dirents = await fs.promises.readdir(this.absolute(pathname), {
-      withFileTypes: true,
-    });
+    return await this.tryCatch("readdir", pathname, async (absolute) => {
+      const dirents = await fs.promises.readdir(absolute, {
+        withFileTypes: true,
+      });
 
-    return dirents.map(toFsEntry);
+      return dirents.map(toFsEntry);
+    });
   }
 
   async mkdir(pathname: string): Promise<void> {
-    await fs.promises.mkdir(this.absolute(pathname));
+    return await this.tryCatch(
+      "mkdir",
+      pathname,
+      async (absolute) => await fs.promises.mkdir(absolute),
+    );
   }
 
   async rmdir(pathname: string): Promise<void> {
-    await fs.promises.rmdir(this.absolute(pathname));
+    return await this.tryCatch(
+      "rmdir",
+      pathname,
+      async (absolute) => await fs.promises.rmdir(absolute),
+    );
   }
 
   async readFile(pathname: string): Promise<string> {
-    const content = await fs.promises.readFile(
-      this.absolute(pathname),
-      "utf-8",
-    );
+    return await this.tryCatch("readFile", pathname, async (absolute) => {
+      const content = await fs.promises.readFile(absolute, "utf-8");
 
-    return content.endsWith(os.EOL) ? content.slice(0, -1) : content;
+      return content.endsWith(os.EOL) ? content.slice(0, -1) : content;
+    });
   }
 
   async writeFile(pathname: string, content: string): Promise<void> {
-    console.log(content.endsWith(os.EOL));
-
-    await fs.promises.writeFile(
-      this.absolute(pathname),
-      content.endsWith(os.EOL) ? content.slice(0, -1) : content,
+    return await this.tryCatch(
+      "writeFile",
+      pathname,
+      async (absolute) =>
+        await fs.promises.writeFile(
+          absolute,
+          content.endsWith(os.EOL) ? content.slice(0, -1) : content,
+        ),
     );
   }
 
   async symlink(pathname: string, target: string): Promise<void> {
-    await fs.promises.symlink(this.absolute(target), this.absolute(pathname));
+    return await this.tryCatch(
+      "symlink",
+      pathname,
+      async (absolute) =>
+        await fs.promises.symlink(this.absolute(target), absolute),
+    );
   }
 
   async unlink(pathname: string): Promise<void> {
-    await fs.promises.unlink(this.absolute(pathname));
+    return await this.tryCatch(
+      "unlink",
+      pathname,
+      async (absolute) => await fs.promises.unlink(absolute),
+    );
   }
 
   async readlink(pathname: string): Promise<string> {
-    const absolute = this.absolute(pathname);
-    const target = await fs.promises.readlink(absolute);
+    return await this.tryCatch("readlink", pathname, async (absolute) => {
+      const target = await fs.promises.readlink(absolute);
+      const resolved = path.resolve(path.dirname(absolute), target);
 
-    const resolved = path.resolve(path.dirname(absolute), target);
-
-    return path.relative(this.root, resolved);
+      return path.relative(this.root, resolved);
+    });
   }
 
   async exists(pathname: string): Promise<boolean> {
-    try {
-      await fs.promises.lstat(this.absolute(pathname));
+    return await this.tryCatch("exists", pathname, async (absolute) => {
+      try {
+        await fs.promises.lstat(absolute);
 
-      return true;
-    } catch (error) {
-      if (error instanceof Error) {
-        if ("code" in error && error.code === "ENOENT") {
-          return false;
+        return true;
+      } catch (error) {
+        if (error instanceof Error) {
+          if ("code" in error && error.code === "ENOENT") {
+            return false;
+          }
         }
-      }
 
-      throw error;
-    }
+        throw error;
+      }
+    });
   }
 
   async lstat(pathname: string): Promise<KernelFsStats> {
-    const stats = await fs.promises.lstat(this.absolute(pathname));
+    return await this.tryCatch("lstat", pathname, async (absolute) => {
+      const stats = await fs.promises.lstat(absolute);
 
-    return {
-      node: toFsNode(stats),
-      mode: stats.mode,
-    };
+      return {
+        node: toFsNode(stats),
+        mode: stats.mode,
+      };
+    });
   }
 }
 
