@@ -10,13 +10,13 @@ import {
 } from "@/fs/kernel";
 import { KernelFsError, toKernelFsError } from "@/fs/errors";
 
-interface ToFsNodeInput {
+interface ToKernelFsNodeInput {
   isDirectory(): boolean;
   isFile(): boolean;
   isSymbolicLink(): boolean;
 }
 
-function toFsNode(input: ToFsNodeInput): KernelFsNode {
+function toKernelFsNode(input: ToKernelFsNodeInput): KernelFsNode {
   return input.isFile()
     ? "FILE"
     : input.isDirectory()
@@ -26,18 +26,18 @@ function toFsNode(input: ToFsNodeInput): KernelFsNode {
         : "UNSPECIFIED";
 }
 
-interface ToFsEntryInput extends ToFsNodeInput {
+interface ToKernelFsEntryInput extends ToKernelFsNodeInput {
   name: string;
 }
 
-function toFsEntry(input: ToFsEntryInput): KernelFsEntry {
+function toKernelFsEntry(input: ToKernelFsEntryInput): KernelFsEntry {
   return {
-    node: toFsNode(input),
+    node: toKernelFsNode(input),
     name: input.name,
   };
 }
 
-class NodeFs implements KernelFs {
+class NodeKernelFs implements KernelFs {
   constructor(readonly root: string) {
     this.root = path.resolve(root);
   }
@@ -88,7 +88,7 @@ class NodeFs implements KernelFs {
         withFileTypes: true,
       });
 
-      return dirents.map(toFsEntry);
+      return dirents.map(toKernelFsEntry);
     });
   }
 
@@ -177,11 +177,11 @@ class NodeFs implements KernelFs {
       const stats = await fs.promises.lstat(absolute);
 
       return {
-        node: toFsNode(stats),
+        node: toKernelFsNode(stats),
         mode: stats.mode,
       };
     });
   }
 }
 
-export { NodeFs };
+export { NodeKernelFs };
