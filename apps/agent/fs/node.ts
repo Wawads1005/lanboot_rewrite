@@ -3,10 +3,10 @@ import path from "node:path";
 import os from "node:os";
 
 import {
-  KernelFs,
-  KernelFsEntry,
-  KernelFsNode,
-  KernelFsStats,
+  type KernelFs,
+  type KernelFsEntry,
+  type KernelFsNode,
+  type KernelFsStats,
 } from "@/fs/kernel";
 import { KernelFsError, toKernelFsError } from "@/fs/errors";
 

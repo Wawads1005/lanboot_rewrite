@@ -200,12 +200,24 @@ importers:
         specifier: ^5.12.8
         version: 5.12.8
     devDependencies:
+      '@lanboot/typescript':
+        specifier: workspace:*
+        version: link:../../packages/typescript
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
+  packages/typescript:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

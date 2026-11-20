@@ -1,0 +1,13 @@
+{
+  "name": "@lanboot/typescript",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

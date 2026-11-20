@@ -1,10 +1,9 @@
 {
+  "extends": "@lanboot/typescript/node.json",
   "compilerOptions": {
-    "module": "esnext",
     "paths": {
       "@/*": ["./*"]
-    },
-    "noUncheckedIndexedAccess": true
+    }
   },
   "exclude": ["node_modules"]
 }
