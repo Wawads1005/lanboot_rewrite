@@ -1,0 +1,16 @@
+{
+  "name": "@lanboot/agent",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "tsx --watch ./index.ts"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "fastify": "^5.12.8"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "lanboot",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "dotenv -e .env -- turbo dev"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.21.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.21.0",
+  "type": "module",
+  "devDependencies": {
+    "dotenv-cli": "^11.1.0",
+    "turbo": "^2.11.13"
+  }
+}
