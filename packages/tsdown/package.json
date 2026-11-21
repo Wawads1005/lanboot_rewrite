@@ -1,0 +1,16 @@
+{
+  "name": "@lanboot/tsdown",
+  "version": "1.0.0",
+  "type": "module",
+  "devDependencies": {
+    "@lanboot/typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
+  },
+  "exports": {
+    "./base": "./base.ts",
+    "./node": "./node.ts",
+    "./package": "./package.ts"
+  }
+}

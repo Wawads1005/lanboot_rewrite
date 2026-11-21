@@ -3,12 +3,16 @@
   "version": "1.0.0",
   "scripts": {
     "watch": "tsx --watch ./index.ts",
-    "dev": "sudo -E env \"PATH=$PATH\" pnpm run watch"
+    "dev": "sudo -E env \"PATH=$PATH\" pnpm run watch",
+    "build": "tsdown"
   },
+  "main": "./build/index.mjs",
   "type": "module",
   "devDependencies": {
+    "@lanboot/tsdown": "workspace:*",
     "@lanboot/typescript": "workspace:*",
     "@types/node": "catalog:",
+    "tsdown": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
   },

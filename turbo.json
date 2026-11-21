@@ -8,6 +8,11 @@
       "cache": false,
       "persistent": true,
       "interactive": true
+    },
+    "build": {
+      "cache": true,
+      "persistent": false,
+      "outputs": ["build"]
     }
   }
 }

@@ -1,0 +1,7 @@
+{
+  "extends": "@lanboot/typescript/base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  }
+}

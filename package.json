@@ -2,7 +2,8 @@
   "name": "lanboot",
   "version": "1.0.0",
   "scripts": {
-    "dev": "NODE_ENV=development dotenv -e .env -- turbo dev"
+    "dev": "NODE_ENV=development dotenv -e .env -- turbo dev",
+    "build": "turbo build"
   },
   "devEngines": {
     "packageManager": {
