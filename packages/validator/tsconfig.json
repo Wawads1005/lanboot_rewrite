@@ -1,0 +1,10 @@
+{
+  "extends": "@lanboot/typescript/node.json",
+  "compilerOptions": {
+    "composite": true,
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "exclude": ["node_modules"]
+}

@@ -1,14 +1,15 @@
-import { fastify, type FastifyInstance } from "fastify";
-import path from "node:path";
 import fs from "node:fs";
+import path from "node:path";
+import { fastify, type FastifyInstance } from "fastify";
 
-const socket = process.env.AGENT_SOCKET!;
+import { config } from "@/lib/config";
+
 const maxRetries = 5;
 
 async function createServer() {
   const app = fastify();
 
-  const { dir } = path.parse(socket);
+  const { dir } = path.parse(config.AGENT_SOCKET);
 
   await fs.promises.mkdir(dir, { recursive: true, mode: 0o770 });
   await fs.promises.chmod(dir, 0o770);
@@ -18,7 +19,7 @@ async function createServer() {
 
 async function startServer(app: FastifyInstance, retries = 0): Promise<string> {
   try {
-    const address = await app.listen({ path: socket });
+    const address = await app.listen({ path: config.AGENT_SOCKET });
 
     return address;
   } catch (error) {
@@ -32,7 +33,7 @@ async function startServer(app: FastifyInstance, retries = 0): Promise<string> {
       typeof error.code === "string"
     ) {
       if (error.code === "EADDRINUSE") {
-        await fs.promises.unlink(socket);
+        await fs.promises.unlink(config.AGENT_SOCKET);
         const address = await startServer(app, retries++);
 
         return address;

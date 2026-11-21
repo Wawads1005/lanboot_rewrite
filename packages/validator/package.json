@@ -1,0 +1,30 @@
+{
+  "name": "@lanboot/validator",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsdown --watch --sourcemap"
+  },
+  "devDependencies": {
+    "@lanboot/tsdown": "workspace:*",
+    "@lanboot/typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "default": "./build/index.js",
+        "types": "./build/index.d.ts"
+      },
+      "require": {
+        "default": "./build/index.cjs",
+        "types": "./build/index.d.cts"
+      }
+    }
+  }
+}

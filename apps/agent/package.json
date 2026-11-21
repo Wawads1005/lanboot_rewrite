@@ -17,6 +17,7 @@
     "typescript": "catalog:"
   },
   "dependencies": {
+    "@lanboot/validator": "workspace:*",
     "fastify": "^5.12.8"
   }
 }
