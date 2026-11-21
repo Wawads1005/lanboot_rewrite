@@ -7,7 +7,8 @@
       "env": ["AGENT_*"],
       "cache": false,
       "persistent": true,
-      "interactive": true
+      "interactive": true,
+      "dependsOn": ["^build"]
     },
     "build": {
       "cache": true,
