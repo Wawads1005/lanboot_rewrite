@@ -1,4 +1,20 @@
 import { createServer, startServer, stopServer } from "@/lib/server";
+import { SysFs } from "@/fs/sysfs";
+import { LoopBlockDevice, ScsiBlockDevice } from "@/fs/sysfs/blockdevice";
+
+const sysfs = SysFs.open();
+
+const blocks = await sysfs.block.findMany();
+
+for (const block of blocks) {
+  if (block instanceof ScsiBlockDevice) {
+    console.log(await block.model());
+  }
+
+  if (block instanceof LoopBlockDevice) {
+    console.log(await block.sizeLimit());
+  }
+}
 
 try {
   const app = await createServer();

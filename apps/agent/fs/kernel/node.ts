@@ -8,7 +8,7 @@ import {
   type KernelFsNode,
   type KernelFsStats,
 } from "@/fs/kernel";
-import { KernelFsError, toKernelFsError } from "@/fs/errors";
+import { KernelFsError, toKernelFsError } from "@/fs/kernel/errors";
 
 interface ToKernelFsNodeInput {
   isDirectory(): boolean;
