@@ -1,6 +1,6 @@
 import type { KernelFs } from "@/fs/kernel";
 import { NodeKernelFs } from "@/fs/kernel/node";
-import { BlockDeviceController } from "@/fs/sysfs/blockdevice";
+import { BlockDeviceController } from "@/fs/sysfs/blockdevices/controller";
 
 class SysFs {
   readonly block;

@@ -1,18 +1,25 @@
 import { createServer, startServer, stopServer } from "@/lib/server";
+import { ProcFs } from "@/fs/procfs";
 import { SysFs } from "@/fs/sysfs";
-import { LoopBlockDevice, ScsiBlockDevice } from "@/fs/sysfs/blockdevice";
+import { ScsiBlockDevice } from "@/fs/sysfs/blockdevices/scsi";
 
 const sysfs = SysFs.open();
+const procfs = ProcFs.open();
 
-const blocks = await sysfs.block.findMany();
+const mountInfos = await procfs.process.self.mountInfos();
+const blockdevices = await sysfs.block.findMany();
 
-for (const block of blocks) {
-  if (block instanceof ScsiBlockDevice) {
-    console.log(await block.model());
-  }
+for (const blockdevice of blockdevices) {
+  if (blockdevice instanceof ScsiBlockDevice) {
+    const blockDeviceId = await blockdevice.dev();
 
-  if (block instanceof LoopBlockDevice) {
-    console.log(await block.sizeLimit());
+    const isMounted = mountInfos.some(
+      (mountInfo) =>
+        mountInfo.blockDeviceId.major === blockDeviceId.major &&
+        mountInfo.blockDeviceId.minor === blockDeviceId.minor,
+    );
+
+    console.log(blockdevice.name, isMounted);
   }
 }
 

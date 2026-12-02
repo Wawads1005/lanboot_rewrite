@@ -1,0 +1,59 @@
+import path from "node:path";
+
+import { BlockDevice } from "@/fs/sysfs/blockdevices/blockdevice";
+
+enum ScsiDevice {
+  DirectAccess = 0,
+  SequentialAccess = 1,
+  WriteOnce = 4,
+  CdDvd = 5,
+  OpticalMemory = 7,
+  MediumChanger = 8,
+  EnclosureServices = 13,
+  SimplifiedDirectAccess = 14,
+  Unknown = 31,
+}
+
+class ScsiBlockDevice extends BlockDevice {
+  get device() {
+    return path.join(this.pathname, "device");
+  }
+
+  async model() {
+    const raw = await this.fs.readFile(path.join(this.device, "model"));
+
+    return raw;
+  }
+
+  async rev() {
+    const raw = await this.fs.readFile(path.join(this.device, "rev"));
+
+    return raw;
+  }
+
+  async state() {
+    const raw = await this.fs.readFile(path.join(this.device, "state"));
+
+    return raw;
+  }
+
+  async type() {
+    const raw = await this.fs.readFile(path.join(this.device, "type"));
+
+    return Number(raw) as ScsiDevice;
+  }
+
+  async vendor() {
+    const raw = await this.fs.readFile(path.join(this.device, "vendor"));
+
+    return raw;
+  }
+
+  async wwid() {
+    const raw = await this.fs.readFile(path.join(this.device, "wwid"));
+
+    return raw;
+  }
+}
+
+export { ScsiBlockDevice, ScsiDevice };
