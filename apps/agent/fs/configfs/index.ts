@@ -1,10 +1,16 @@
+import { $ } from "zx";
+
 import type { KernelFs } from "@/fs/kernel";
 import { NodeKernelFs } from "@/fs/kernel/node";
 import { ProcFs } from "@/fs/procfs";
-import { $ } from "zx";
+import { Target } from "@/fs/configfs/target";
 
 class ConfigFs {
-  constructor(private readonly fs: KernelFs) {}
+  readonly target: Target;
+
+  constructor(private readonly fs: KernelFs) {
+    this.target = new Target(this.fs);
+  }
 
   static get modules() {
     return [

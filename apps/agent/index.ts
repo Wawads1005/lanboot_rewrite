@@ -10,9 +10,12 @@ try {
   await ConfigFs.mount();
   await ConfigFs.loadModules();
 
-  const configfs = ConfigFs.open();
+  const cfs = ConfigFs.open();
 
-  console.log(configfs);
+  const dbroot = await cfs.target.dbroot();
+  const version = await cfs.target.version();
+
+  console.log({ dbroot, version });
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 
