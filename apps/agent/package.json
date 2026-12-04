@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@lanboot/validator": "workspace:*",
-    "fastify": "^5.12.8"
+    "fastify": "^5.12.8",
+    "zx": "^8.8.5"
   }
 }

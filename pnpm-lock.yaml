@@ -208,6 +208,9 @@ importers:
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
+      zx:
+        specifier: ^8.8.5
+        version: 8.8.5
     devDependencies:
       '@lanboot/tsdown':
         specifier: workspace:*
@@ -253,28 +256,6 @@ importers:
         version: 7.0.2
 
   packages/validator:
-    dependencies:
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@lanboot/tsdown':
-        specifier: workspace:*
-        version: link:../tsdown
-      '@lanboot/typescript':
-        specifier: workspace:*
-        version: link:../typescript
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.6
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.7(tsx@4.23.15)(typescript@7.0.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-
-  packages/validators:
     dependencies:
       zod:
         specifier: 'catalog:'
@@ -1150,6 +1131,11 @@ packages:
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
+  zx@8.8.5:
+    resolution: {integrity: sha512-SNgDF5L0gfN7FwVOdEFguY3orU5AkfFZm9B5YSHog/UDHv+lvmd82ZAsOenOkQixigwH2+yyH198AwNdKhj+RA==}
+    engines: {node: '>= 12.17.0'}
+    hasBin: true
+
 snapshots:
 
   '@emnapi/core@2.0.0-beta.2':
@@ -1821,3 +1807,5 @@ snapshots:
       '@yuku-toolchain/win32-x64': 0.28.1
 
   zod@4.6.7: {}
+
+  zx@8.8.5: {}
