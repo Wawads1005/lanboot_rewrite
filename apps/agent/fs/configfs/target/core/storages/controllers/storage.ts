@@ -6,6 +6,12 @@ import type {
 } from "@/fs/configfs/target/core/storages/storage";
 import path from "node:path";
 
+interface HBAEntry {
+  name: string;
+  hostBusAdapter: string;
+  plugin: string;
+}
+
 abstract class StorageController<
   TStorageInfo extends StorageInfo = StorageInfo,
   TStorage extends Storage = Storage<TStorageInfo>,
@@ -29,9 +35,9 @@ abstract class StorageController<
     return new RegExp(`^${this.plugin}_\\d+$`);
   }
 
-  async findMany(): Promise<TStorage[]> {
+  private async hbaEntries() {
     const entries = await this.fs.readdir(this.pathname);
-    const storages: TStorage[] = [];
+    const hbaEntries: HBAEntry[] = [];
 
     for (const entry of entries) {
       if (entry.node !== "DIRECTORY") {
@@ -58,63 +64,52 @@ abstract class StorageController<
         continue;
       }
 
-      const storage = new this.Constructor(
-        this.fs,
-        this.pathname,
-        this.plugin,
+      const hbaEntry: HBAEntry = {
         hostBusAdapter,
-        nameEntry.name,
-      );
+        name: nameEntry.name,
+        plugin: this.plugin,
+      };
 
-      storages.push(storage);
+      hbaEntries.push(hbaEntry);
     }
+
+    return hbaEntries;
+  }
+
+  async findMany(): Promise<TStorage[]> {
+    const hbaEntries = await this.hbaEntries();
+
+    const storages = hbaEntries.map(
+      (hbaEntry) =>
+        new this.Constructor(
+          this.fs,
+          this.pathname,
+          hbaEntry.plugin,
+          hbaEntry.hostBusAdapter,
+          hbaEntry.name,
+        ),
+    );
 
     return storages;
   }
 
   async findOne(name: string): Promise<TStorage | null> {
-    const entries = await this.fs.readdir(this.pathname);
+    const hbaEntries = await this.hbaEntries();
+    const hbaEntry = hbaEntries.find((hbaEntry) => hbaEntry.name === name);
 
-    for (const entry of entries) {
-      if (entry.node !== "DIRECTORY") {
-        continue;
-      }
-
-      const matchPlugin = entry.name.match(this.pluginRegex);
-
-      if (!matchPlugin) {
-        continue;
-      }
-
-      const [hostBusAdapter] = matchPlugin;
-
-      const infoEntries = await this.fs.readdir(
-        path.join(this.pathname, entry.name),
-      );
-
-      const nameEntry = infoEntries.find(
-        (entry) =>
-          entry.node === "DIRECTORY" &&
-          !entry.name.startsWith("hba_") &&
-          entry.name === name,
-      );
-
-      if (!nameEntry) {
-        continue;
-      }
-
-      const storage = new this.Constructor(
-        this.fs,
-        this.pathname,
-        this.plugin,
-        hostBusAdapter,
-        nameEntry.name,
-      );
-
-      return storage;
+    if (!hbaEntry) {
+      return null;
     }
 
-    return null;
+    const storage = new this.Constructor(
+      this.fs,
+      this.pathname,
+      hbaEntry.plugin,
+      hbaEntry.hostBusAdapter,
+      hbaEntry.name,
+    );
+
+    return storage;
   }
 }
 
