@@ -9,7 +9,7 @@ type StorageConstructorInput = [
   fs: KernelFs,
   core: string,
   plugin: string,
-  pluginId: string,
+  hostBusAdapter: string,
   name: string,
 ];
 
@@ -32,16 +32,18 @@ abstract class Storage<TInfo extends StorageInfo = StorageInfo> {
   protected readonly fs: KernelFs;
   protected readonly core: string;
   readonly plugin: string;
-  readonly pluginId: string;
+  readonly hostBusAdapter: string;
   readonly name: string;
   readonly wwn: StorageWwn;
   readonly persistentReservation: StoragePersistentReservation;
 
-  constructor(...[fs, core, plugin, pluginId, name]: StorageConstructorInput) {
+  constructor(
+    ...[fs, core, plugin, hostBusAdapter, name]: StorageConstructorInput
+  ) {
     this.fs = fs;
     this.core = core;
     this.plugin = plugin;
-    this.pluginId = pluginId;
+    this.hostBusAdapter = hostBusAdapter;
     this.name = name;
     this.wwn = new StorageWwn(this.fs, this.pathname);
     this.persistentReservation = new StoragePersistentReservation(
@@ -51,7 +53,7 @@ abstract class Storage<TInfo extends StorageInfo = StorageInfo> {
   }
 
   get pathname() {
-    return path.join(this.core, this.pluginId, this.name);
+    return path.join(this.core, this.hostBusAdapter, this.name);
   }
 
   /** Check if the storage is enabled. */

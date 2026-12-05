@@ -7,7 +7,7 @@ import { SbcAttributes } from "@/fs/configfs/target/core/storages/attributes/sbc
 interface BlockStorageInfo extends StorageInfo {
   device: string | null;
   udevPath: string | null;
-  readonly: boolean;
+  readOnly: boolean;
   exclusive: boolean | null;
   major: number;
   minor: number;
@@ -21,7 +21,7 @@ class BlockStorage extends Storage<BlockStorageInfo> {
     raw: string,
   ): Omit<BlockStorageInfo, keyof StorageInfo> {
     const device = raw.match(/iBlock device:\s*(\S+)/);
-    const udevPath = raw.match(/UDEV PATH:\s*(\S+)/);
+    const underlyingDevicePath = raw.match(/UDEV PATH:\s*(\S+)/);
     const readonly = raw.match(/readonly:\s*([01])/);
     const exclusive = raw.match(/exclusive:\s*([01])/);
     const major = raw.match(/Major:\s*(\d+)/);
@@ -34,8 +34,8 @@ class BlockStorage extends Storage<BlockStorageInfo> {
 
     return {
       device: device?.[1] ?? null,
-      udevPath: udevPath?.[1] ?? null,
-      readonly: readonly[1] === "1",
+      udevPath: underlyingDevicePath?.[1] ?? null,
+      readOnly: readonly[1] === "1",
       exclusive: exclusive ? exclusive[1] === "1" : null,
       major: Number(major[1]),
       minor: Number(minor[1]),

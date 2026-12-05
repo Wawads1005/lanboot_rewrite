@@ -11,13 +11,11 @@ try {
   await ConfigFs.loadModules();
 
   const cfs = ConfigFs.open();
-  const storages = await cfs.target.core.file.findMany();
+  const storages = await cfs.target.core.block.findMany();
 
   for (const storage of storages) {
     console.log(await storage.info());
   }
-
-  console.log(await cfs.target.core.file.findOne("master"));
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 

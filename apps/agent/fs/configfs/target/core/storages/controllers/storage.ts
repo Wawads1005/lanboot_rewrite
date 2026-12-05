@@ -21,12 +21,16 @@ abstract class StorageController<
     readonly plugin: string,
   ) {}
 
+  get pathname() {
+    return this.core;
+  }
+
   get pluginRegex() {
     return new RegExp(`^${this.plugin}_\\d+$`);
   }
 
   async findMany(): Promise<TStorage[]> {
-    const entries = await this.fs.readdir(this.core);
+    const entries = await this.fs.readdir(this.pathname);
     const storages: TStorage[] = [];
 
     for (const entry of entries) {
@@ -40,10 +44,10 @@ abstract class StorageController<
         continue;
       }
 
-      const [pluginId] = matchPlugin;
+      const [hostBusAdapter] = matchPlugin;
 
       const infoEntries = await this.fs.readdir(
-        path.join(this.core, entry.name),
+        path.join(this.pathname, entry.name),
       );
 
       const nameEntry = infoEntries.find(
@@ -56,9 +60,9 @@ abstract class StorageController<
 
       const storage = new this.Constructor(
         this.fs,
-        this.core,
+        this.pathname,
         this.plugin,
-        pluginId,
+        hostBusAdapter,
         nameEntry.name,
       );
 
@@ -69,7 +73,7 @@ abstract class StorageController<
   }
 
   async findOne(name: string): Promise<TStorage | null> {
-    const entries = await this.fs.readdir(this.core);
+    const entries = await this.fs.readdir(this.pathname);
 
     for (const entry of entries) {
       if (entry.node !== "DIRECTORY") {
@@ -82,10 +86,10 @@ abstract class StorageController<
         continue;
       }
 
-      const [pluginId] = matchPlugin;
+      const [hostBusAdapter] = matchPlugin;
 
       const infoEntries = await this.fs.readdir(
-        path.join(this.core, entry.name),
+        path.join(this.pathname, entry.name),
       );
 
       const nameEntry = infoEntries.find(
@@ -101,9 +105,9 @@ abstract class StorageController<
 
       const storage = new this.Constructor(
         this.fs,
-        this.core,
+        this.pathname,
         this.plugin,
-        pluginId,
+        hostBusAdapter,
         nameEntry.name,
       );
 
