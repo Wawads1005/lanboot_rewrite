@@ -38,4 +38,5 @@ class FileStorage extends Storage<FileStorageInfo> {
   }
 }
 
+export type { FileStorageInfo };
 export { FileStorage };

@@ -20,8 +20,11 @@ interface StorageInfo {
   hardwareMaxSectors: number;
 }
 
-interface StorageConstructor<TInfo extends StorageInfo = StorageInfo> {
-  new (...input: StorageConstructorInput): Storage<TInfo>;
+interface StorageConstructor<
+  TStorageInfo extends StorageInfo = StorageInfo,
+  TStorage extends Storage = Storage<TStorageInfo>,
+> {
+  new (...input: StorageConstructorInput): TStorage;
 }
 
 abstract class Storage<TInfo extends StorageInfo = StorageInfo> {

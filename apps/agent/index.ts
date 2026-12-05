@@ -1,6 +1,5 @@
 import { createServer, startServer, stopServer } from "@/lib/server";
 import { ConfigFs } from "@/fs/configfs";
-import { BlockStorage } from "@/fs/configfs/target/core/storages/block";
 
 try {
   const app = await createServer();
@@ -12,15 +11,13 @@ try {
   await ConfigFs.loadModules();
 
   const cfs = ConfigFs.open();
-  const storages = await cfs.target.core.findMany();
+  const storages = await cfs.target.core.file.findMany();
 
   for (const storage of storages) {
-    if (storage instanceof BlockStorage) {
-      const info = await storage.info();
-
-      console.log(info);
-    }
+    console.log(await storage.info());
   }
+
+  console.log(await cfs.target.core.file.findOne("master"));
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 

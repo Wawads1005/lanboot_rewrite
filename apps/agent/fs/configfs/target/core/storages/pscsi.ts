@@ -45,4 +45,5 @@ class PscsiStorage extends Storage<PscsiStorageInfo> {
   }
 }
 
+export type { PscsiStorageInfo };
 export { PscsiStorage };

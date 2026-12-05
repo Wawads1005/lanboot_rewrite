@@ -43,4 +43,5 @@ class RamdiskStorage extends Storage<RamdiskStorageInfo> {
   }
 }
 
+export type { RamdiskStorageInfo };
 export { RamdiskStorage };

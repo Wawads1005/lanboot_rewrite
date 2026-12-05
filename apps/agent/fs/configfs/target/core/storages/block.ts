@@ -44,4 +44,5 @@ class BlockStorage extends Storage<BlockStorageInfo> {
   }
 }
 
+export type { BlockStorageInfo };
 export { BlockStorage };
