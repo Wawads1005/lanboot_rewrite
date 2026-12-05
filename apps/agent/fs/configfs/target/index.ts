@@ -1,8 +1,14 @@
-import type { KernelFs } from "@/fs/kernel";
 import path from "node:path";
 
+import type { KernelFs } from "@/fs/kernel";
+import { Core } from "@/fs/configfs/target/core";
+
 class Target {
-  constructor(private readonly fs: KernelFs) {}
+  readonly core: Core;
+
+  constructor(private readonly fs: KernelFs) {
+    this.core = new Core(this.fs, this.pathname);
+  }
 
   get pathname() {
     return "target";
