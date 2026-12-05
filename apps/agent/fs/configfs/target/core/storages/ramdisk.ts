@@ -1,6 +1,5 @@
 import {
   Storage,
-  type StorageConstructor,
   type StorageInfo,
 } from "@/fs/configfs/target/core/storages/storage";
 import { SbcAttributes } from "@/fs/configfs/target/core/storages/attributes/sbc";
@@ -15,7 +14,7 @@ interface RamdiskStorageInfo extends StorageInfo {
   dummy: boolean | null;
 }
 
-const RamdiskStorage: StorageConstructor = class extends Storage<RamdiskStorageInfo> {
+class RamdiskStorage extends Storage<RamdiskStorageInfo> {
   readonly attributes = new SbcAttributes(this.fs, this.pathname);
 
   protected parseStorageInfo(
@@ -42,6 +41,6 @@ const RamdiskStorage: StorageConstructor = class extends Storage<RamdiskStorageI
       dummy: dummy ? dummy[1] === "1" : null,
     };
   }
-};
+}
 
 export { RamdiskStorage };

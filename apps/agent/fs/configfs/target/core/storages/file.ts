@@ -1,6 +1,5 @@
 import {
   Storage,
-  type StorageConstructor,
   type StorageInfo,
 } from "@/fs/configfs/target/core/storages/storage";
 import { SbcAttributes } from "@/fs/configfs/target/core/storages/attributes/sbc";
@@ -13,7 +12,7 @@ interface FileStorageInfo extends StorageInfo {
   asyncIo: boolean;
 }
 
-const FileStorage: StorageConstructor<FileStorageInfo> = class extends Storage<FileStorageInfo> {
+class FileStorage extends Storage<FileStorageInfo> {
   readonly attributes = new SbcAttributes(this.fs, this.pathname);
 
   protected parseStorageInfo(
@@ -37,6 +36,6 @@ const FileStorage: StorageConstructor<FileStorageInfo> = class extends Storage<F
       asyncIo: asyncIo[1] === "1",
     };
   }
-};
+}
 
 export { FileStorage };

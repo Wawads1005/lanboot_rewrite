@@ -1,6 +1,5 @@
 import {
   Storage,
-  type StorageConstructor,
   type StorageInfo,
 } from "@/fs/configfs/target/core/storages/storage";
 import { SbcAttributes } from "@/fs/configfs/target/core/storages/attributes/sbc";
@@ -15,7 +14,7 @@ interface BlockStorageInfo extends StorageInfo {
   claimed: string | null;
 }
 
-const BlockStorage: StorageConstructor<BlockStorageInfo> = class extends Storage<BlockStorageInfo> {
+class BlockStorage extends Storage<BlockStorageInfo> {
   readonly attributes = new SbcAttributes(this.fs, this.pathname);
 
   protected parseStorageInfo(
@@ -43,6 +42,6 @@ const BlockStorage: StorageConstructor<BlockStorageInfo> = class extends Storage
       claimed: claimed?.[1] ?? null,
     };
   }
-};
+}
 
 export { BlockStorage };

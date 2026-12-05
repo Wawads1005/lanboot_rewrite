@@ -1,6 +1,5 @@
 import {
   Storage,
-  type StorageConstructor,
   type StorageInfo,
 } from "@/fs/configfs/target/core/storages/storage";
 import { PassthroughAttributes } from "@/fs/configfs/target/core/storages/attributes/passthrough";
@@ -15,7 +14,7 @@ interface PscsiStorageInfo extends StorageInfo {
   revision: string | null;
 }
 
-const PscsiStorage: StorageConstructor = class extends Storage<PscsiStorageInfo> {
+class PscsiStorage extends Storage<PscsiStorageInfo> {
   readonly attributes = new PassthroughAttributes(this.fs, this.pathname);
 
   protected parseStorageInfo(
@@ -44,6 +43,6 @@ const PscsiStorage: StorageConstructor = class extends Storage<PscsiStorageInfo>
       revision: revision?.[1]?.trim() || null,
     };
   }
-};
+}
 
 export { PscsiStorage };

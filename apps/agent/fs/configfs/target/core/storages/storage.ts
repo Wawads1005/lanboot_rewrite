@@ -5,6 +5,14 @@ import { StorageWwn } from "@/fs/configfs/target/core/storages/wwn";
 import { StoragePersistentReservation } from "@/fs/configfs/target/core/storages/persistent-reservation";
 import type { StorageAttributes } from "@/fs/configfs/target/core/storages/attributes/attribute";
 
+type StorageConstructorInput = [
+  fs: KernelFs,
+  core: string,
+  plugin: string,
+  pluginId: string,
+  name: string,
+];
+
 interface StorageInfo {
   status: string;
   maxQueueDepth: number;
@@ -13,27 +21,25 @@ interface StorageInfo {
 }
 
 interface StorageConstructor<TInfo extends StorageInfo = StorageInfo> {
-  new (
-    fs: KernelFs,
-    core: string,
-    plugin: string,
-    pluginId: string,
-    name: string,
-  ): Storage<TInfo>;
+  new (...input: StorageConstructorInput): Storage<TInfo>;
 }
 
 abstract class Storage<TInfo extends StorageInfo = StorageInfo> {
   abstract readonly attributes: StorageAttributes;
+  protected readonly fs: KernelFs;
+  protected readonly core: string;
+  readonly plugin: string;
+  readonly pluginId: string;
+  readonly name: string;
   readonly wwn: StorageWwn;
   readonly persistentReservation: StoragePersistentReservation;
 
-  constructor(
-    protected readonly fs: KernelFs,
-    protected readonly core: string,
-    readonly plugin: string,
-    readonly pluginId: string,
-    readonly name: string,
-  ) {
+  constructor(...[fs, core, plugin, pluginId, name]: StorageConstructorInput) {
+    this.fs = fs;
+    this.core = core;
+    this.plugin = plugin;
+    this.pluginId = pluginId;
+    this.name = name;
     this.wwn = new StorageWwn(this.fs, this.pathname);
     this.persistentReservation = new StoragePersistentReservation(
       this.fs,
