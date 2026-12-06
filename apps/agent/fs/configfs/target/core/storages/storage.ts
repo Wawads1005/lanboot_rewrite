@@ -93,7 +93,7 @@ abstract class Storage<TInfo extends StorageInfo = StorageInfo> {
   }
 
   /** Reads the underlying blockdevice. */
-  async udevPath(): Promise<string>;
+  async udevPath(): Promise<string | null>;
   /** Update the underlying blockdevice. */
   async udevPath(device: string): Promise<void>;
   async udevPath(device?: string) {
@@ -105,7 +105,7 @@ abstract class Storage<TInfo extends StorageInfo = StorageInfo> {
 
     const raw = await this.fs.readFile(pathname);
 
-    return raw;
+    return raw.length ? raw : null;
   }
 
   protected parseInfo(raw: string): StorageInfo {

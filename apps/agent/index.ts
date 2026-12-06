@@ -11,11 +11,17 @@ try {
   await ConfigFs.loadModules();
 
   const cfs = ConfigFs.open();
-  const storages = await cfs.target.core.block.findMany();
+  const file = await cfs.target.core.file.create({
+    name: "test-file",
+    file: "/var/tmp/lanboot/test.img",
+    size: 1024n,
+  });
+  const block = await cfs.target.core.block.create({
+    name: "test-block",
+    udevPath: "/dev/lanboot/master",
+  });
 
-  for (const storage of storages) {
-    console.log(await storage.info());
-  }
+  console.log({ file, block });
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 

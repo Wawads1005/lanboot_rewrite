@@ -5,16 +5,22 @@ import type {
   StorageInfo,
 } from "@/fs/configfs/target/core/storages/storage";
 import path from "node:path";
+import { toKernelFsError } from "@/fs/kernel/errors";
+import { transaction } from "@/lib/utils";
 
-interface HBAEntry {
+interface StorageEntry {
   name: string;
   hostBusAdapter: string;
-  plugin: string;
+}
+
+interface StorageInput {
+  name: string;
 }
 
 abstract class StorageController<
   TStorageInfo extends StorageInfo = StorageInfo,
   TStorage extends Storage = Storage<TStorageInfo>,
+  TStorageInput extends StorageInput = StorageInput,
 > {
   protected abstract readonly Constructor: StorageConstructor<
     TStorageInfo,
@@ -35,9 +41,9 @@ abstract class StorageController<
     return new RegExp(`^${this.plugin}_\\d+$`);
   }
 
-  private async hbaEntries() {
+  protected async storageEntries(): Promise<StorageEntry[]> {
     const entries = await this.fs.readdir(this.pathname);
-    const hbaEntries: HBAEntry[] = [];
+    const storageEntries: StorageEntry[] = [];
 
     for (const entry of entries) {
       if (entry.node !== "DIRECTORY") {
@@ -56,37 +62,102 @@ abstract class StorageController<
         path.join(this.pathname, entry.name),
       );
 
-      const nameEntry = infoEntries.find(
-        (entry) => entry.node === "DIRECTORY" && !entry.name.startsWith("hba_"),
-      );
+      for (const infoEntry of infoEntries) {
+        if (infoEntry.node !== "DIRECTORY") {
+          continue;
+        }
 
-      if (!nameEntry) {
+        const storageEntry: StorageEntry = {
+          hostBusAdapter,
+          name: infoEntry.name,
+        };
+
+        storageEntries.push(storageEntry);
+      }
+    }
+
+    return storageEntries;
+  }
+
+  protected async nextHostBusAdapter(): Promise<string> {
+    const entries = await this.fs.readdir(this.pathname);
+    const indexes: number[] = [];
+
+    for (const entry of entries) {
+      if (entry.node !== "DIRECTORY") {
         continue;
       }
 
-      const hbaEntry: HBAEntry = {
-        hostBusAdapter,
-        name: nameEntry.name,
-        plugin: this.plugin,
-      };
+      const matchPlugin = entry.name.match(
+        /^(?:iblock|fileio|pscsi|rd_mcp|rd_dr)_(\d+)$/,
+      );
 
-      hbaEntries.push(hbaEntry);
+      if (!matchPlugin) {
+        continue;
+      }
+
+      const [_, idx] = matchPlugin;
+
+      indexes.push(Number(idx));
     }
 
-    return hbaEntries;
+    const nextIndex = indexes.length > 0 ? Math.max(...indexes) + 1 : 0;
+
+    return `${this.plugin}_${nextIndex}`;
+  }
+
+  protected async provision(name: string, control: string): Promise<TStorage> {
+    const storageEntries = await this.storageEntries();
+    const storageEntry = storageEntries.find(
+      (storageEntry) => storageEntry.name === name,
+    );
+
+    if (storageEntry) {
+      throw toKernelFsError("mkdir", "EEXIST");
+    }
+
+    const hostBusAdapter = await this.nextHostBusAdapter();
+
+    const storage = await transaction(async (undo) => {
+      const candidate = new this.Constructor(
+        this.fs,
+        this.pathname,
+        this.plugin,
+        hostBusAdapter,
+        name,
+      );
+
+      const pathname = path.join(this.pathname, candidate.hostBusAdapter);
+
+      await this.fs.mkdir(pathname);
+      undo(() => this.fs.rmdir(pathname));
+
+      await this.fs.mkdir(candidate.pathname);
+      undo(() => this.fs.rmdir(candidate.pathname));
+
+      await this.fs.writeFile(
+        path.join(candidate.pathname, "control"),
+        control,
+      );
+      await this.fs.writeFile(path.join(candidate.pathname, "enable"), "1");
+
+      return candidate;
+    });
+
+    return storage;
   }
 
   async findMany(): Promise<TStorage[]> {
-    const hbaEntries = await this.hbaEntries();
+    const storageEntries = await this.storageEntries();
 
-    const storages = hbaEntries.map(
-      (hbaEntry) =>
+    const storages = storageEntries.map(
+      (storageEntry) =>
         new this.Constructor(
           this.fs,
           this.pathname,
-          hbaEntry.plugin,
-          hbaEntry.hostBusAdapter,
-          hbaEntry.name,
+          this.plugin,
+          storageEntry.hostBusAdapter,
+          storageEntry.name,
         ),
     );
 
@@ -94,23 +165,28 @@ abstract class StorageController<
   }
 
   async findOne(name: string): Promise<TStorage | null> {
-    const hbaEntries = await this.hbaEntries();
-    const hbaEntry = hbaEntries.find((hbaEntry) => hbaEntry.name === name);
+    const storageEntries = await this.storageEntries();
+    const storageEntry = storageEntries.find(
+      (storageEntry) => storageEntry.name === name,
+    );
 
-    if (!hbaEntry) {
+    if (!storageEntry) {
       return null;
     }
 
     const storage = new this.Constructor(
       this.fs,
       this.pathname,
-      hbaEntry.plugin,
-      hbaEntry.hostBusAdapter,
-      hbaEntry.name,
+      this.plugin,
+      storageEntry.hostBusAdapter,
+      storageEntry.name,
     );
 
     return storage;
   }
+
+  abstract create(input: TStorageInput): Promise<TStorage>;
 }
 
+export type { StorageInput };
 export { StorageController };

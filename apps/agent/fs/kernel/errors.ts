@@ -7,6 +7,7 @@ const kernelFsErrorsMap = new Map<string, string>([
   ["EACCES", "Permission denied."],
   ["EPERM", "Operation not permitted."],
   ["ELOOP", "Too many symbolic links."],
+  ["EEXIST", "File or directory already exists."],
 ]);
 
 interface KernelFsErrorOptions extends ErrorOptions {}
@@ -30,6 +31,7 @@ class NotFoundError extends KernelFsError {}
 class BusyError extends KernelFsError {}
 class InvalidValueError extends KernelFsError {}
 class PermissionError extends KernelFsError {}
+class AlreadyExistsError extends KernelFsError {}
 
 function toKernelFsError(
   action: string,
@@ -48,6 +50,9 @@ function toKernelFsError(
     case "EACCES":
     case "EPERM":
       return new PermissionError(action, code, options);
+    case "EEXIST": {
+      return new AlreadyExistsError(action, code, options);
+    }
     default:
       return new KernelFsError(action, code, options);
   }
@@ -60,4 +65,5 @@ export {
   BusyError,
   InvalidValueError,
   PermissionError,
+  AlreadyExistsError,
 };
