@@ -11,17 +11,18 @@ try {
   await ConfigFs.loadModules();
 
   const cfs = ConfigFs.open();
+
+  console.log("Creating a test file...");
   const file = await cfs.target.core.file.create({
     name: "test-file",
     file: "/var/tmp/lanboot/test.img",
     size: 1024n,
   });
-  const block = await cfs.target.core.block.create({
-    name: "test-block",
-    udevPath: "/dev/lanboot/master",
-  });
+  console.log(`Successfully created a test file: ${file.name}`);
 
-  console.log({ file, block });
+  console.log("Deleting the test file...");
+  await cfs.target.core.file.delete(file.name);
+  console.log(`Successfully deleted the test file.`);
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 

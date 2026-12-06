@@ -185,6 +185,26 @@ abstract class StorageController<
     return storage;
   }
 
+  async delete(name: string) {
+    const storageEntries = await this.storageEntries();
+    const storageEntry = storageEntries.find(
+      (storageEntry) => storageEntry.name === name,
+    );
+
+    if (!storageEntry) {
+      throw toKernelFsError("rmdir", "ENOENT");
+    }
+
+    const hostBusAdapter = path.join(
+      this.pathname,
+      storageEntry.hostBusAdapter,
+    );
+    const pathname = path.join(hostBusAdapter, storageEntry.name);
+
+    await this.fs.rmdir(pathname);
+    await this.fs.rmdir(hostBusAdapter);
+  }
+
   abstract create(input: TStorageInput): Promise<TStorage>;
 }
 
