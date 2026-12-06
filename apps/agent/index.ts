@@ -1,5 +1,5 @@
 import { createServer, startServer, stopServer } from "@/lib/server";
-import { ConfigFs } from "@/fs/configfs";
+import { LogicalVolumeManager } from "@/lvm";
 
 try {
   const app = await createServer();
@@ -7,22 +7,11 @@ try {
 
   console.log(`[LOG]: Server listening on: unix://${address}`);
 
-  await ConfigFs.mount();
-  await ConfigFs.loadModules();
+  const lvm = new LogicalVolumeManager();
 
-  const cfs = ConfigFs.open();
+  const vg = await lvm.volumeGroup.findOne("lanboot");
 
-  console.log("Creating a test file...");
-  const file = await cfs.target.core.file.create({
-    name: "test-file",
-    file: "/var/tmp/lanboot/test.img",
-    size: 1024n,
-  });
-  console.log(`Successfully created a test file: ${file.name}`);
-
-  console.log("Deleting the test file...");
-  await cfs.target.core.file.delete(file.name);
-  console.log(`Successfully deleted the test file.`);
+  console.log(vg);
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 
