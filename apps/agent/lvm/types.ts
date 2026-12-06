@@ -55,4 +55,35 @@ interface VolumeGroup {
   vg_mda_copies: number;
 }
 
-export type { LVMResponse, LVMLog, VolumeGroup };
+interface PhysicalVolume {
+  pv_fmt: string;
+  pv_uuid: string;
+  dev_size: string;
+  pv_name: string;
+  pv_major: number;
+  pv_minor: number;
+  pv_mda_free: string;
+  pv_mda_size: string;
+  pv_ext_vsn: number;
+  pe_start: string;
+  pv_size: string;
+  pv_free: string;
+  pv_used: string;
+  pv_attr: string;
+  pv_allocatable: number;
+  pv_exported: number;
+  pv_missing: number;
+  pv_pe_count: number;
+  pv_pe_alloc_count: number;
+  pv_tags: any[];
+  pv_mda_count: number;
+  pv_mda_used_count: number;
+  pv_ba_start: string;
+  pv_ba_size: string;
+  pv_in_use: number;
+  pv_duplicate: number;
+  pv_device_id: string;
+  pv_device_id_type: string;
+}
+
+export type { LVMResponse, LVMLog, VolumeGroup, PhysicalVolume };

@@ -1,5 +1,7 @@
 import { createServer, startServer, stopServer } from "@/lib/server";
 import { LogicalVolumeManager } from "@/lvm";
+import { SysFs } from "@/fs/sysfs";
+import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/loop";
 
 try {
   const app = await createServer();
@@ -9,9 +11,20 @@ try {
 
   const lvm = new LogicalVolumeManager();
 
-  const vg = await lvm.volumeGroup.findOne("lanboot");
+  const sysfs = SysFs.open();
+  const blockDevices = await sysfs.block.findMany();
 
-  console.log(vg);
+  for (const blockDevice of blockDevices) {
+    if (blockDevice instanceof LoopBlockDevice) {
+      const physicalVolume = await lvm.physicalVolume.findOne(
+        `/dev/${blockDevice.name}`,
+      );
+
+      if (physicalVolume) {
+        console.log(physicalVolume);
+      }
+    }
+  }
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 
