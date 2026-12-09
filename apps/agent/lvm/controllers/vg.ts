@@ -1,49 +1,34 @@
-import type { $ } from "zx";
 import type { LVMResponse, VolumeGroup } from "@/lvm/types";
-
-type VolumeGroupFields = typeof vgFields;
-
-const vgFields = [
-  "vg_uuid",
-  "vg_name",
-  "vg_attr",
-  "vg_permissions",
-  "vg_extendable",
-  "vg_exported",
-  "vg_size",
-  "vg_free",
-] as const satisfies Array<keyof VolumeGroup>;
+import { LVMController, LVMError } from "@/lvm/controllers/controller";
 
 interface VolumeGroupReport {
-  vg: Pick<VolumeGroup, VolumeGroupFields[number]>;
+  vg: VolumeGroup[];
 }
 
-class VolumeGroupController {
-  constructor(private readonly subprocess: $) {}
+class VolumeGroupController extends LVMController<VolumeGroup> {
+  async findMany(): Promise<VolumeGroup[]> {
+    const response = await this.subprocess`vgs ${this.options}`;
+    const { log: logs, report: reports } =
+      response.json<LVMResponse<VolumeGroupReport>>();
 
-  get report() {
-    return [
-      "--reportformat",
-      "json_std",
-      "--units",
-      "b",
-      "--nosuffix",
-      "--options",
-      vgFields.join(","),
-    ];
+    if (!response.ok) {
+      throw new LVMError(logs);
+    }
+
+    return reports.flatMap((report) => report.vg);
   }
 
-  async findMany() {
-    const response = await this.subprocess`vgs ${this.report}`;
+  async findOne(name: string): Promise<VolumeGroup> {
+    const response = await this.subprocess`vgs ${name} ${this.options}`;
+    const { log: logs, report: reports } =
+      response.json<LVMResponse<VolumeGroupReport>>();
 
-    const { report } = response.json<LVMResponse<VolumeGroupReport>>();
+    if (!response.ok) {
+      throw new LVMError(logs);
+    }
 
-    return report.flatMap((report) => report.vg);
-  }
-
-  async findOne(name: string) {
-    const vgs = await this.findMany();
-    const vg = vgs.find((vg) => vg.vg_name === name);
+    const vgs = reports.flatMap((report) => report.vg);
+    const vg = vgs.at(0)!;
 
     return vg;
   }

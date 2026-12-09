@@ -1,54 +1,35 @@
-import type { $ } from "zx";
+import { LVMController, LVMError } from "@/lvm/controllers/controller";
 import type { LVMResponse, PhysicalVolume } from "@/lvm/types";
 
-type PhysicalVolumeFields = typeof pvFields;
-
-const pvFields = [
-  "pv_uuid",
-  "dev_size",
-  "pv_name",
-  "pv_major",
-  "pv_minor",
-  "pv_size",
-  "pv_free",
-  "pv_used",
-  "pv_attr",
-  "pv_allocatable",
-  "pv_exported",
-] as const satisfies Array<keyof PhysicalVolume>;
-
 interface PhysicalVolumeReport {
-  pv: Pick<PhysicalVolume, PhysicalVolumeFields[number]>;
+  pv: PhysicalVolume[];
 }
 
-class PhysicalVolumeController {
-  constructor(private readonly subprocess: $) {}
+class PhysicalVolumeController extends LVMController<PhysicalVolume> {
+  async findMany(): Promise<PhysicalVolume[]> {
+    const response = await this.subprocess`pvs ${this.options}`;
+    const { log: logs, report: reports } =
+      response.json<LVMResponse<PhysicalVolumeReport>>();
 
-  get report() {
-    return [
-      "--reportformat",
-      "json_std",
-      "--units",
-      "b",
-      "--nosuffix",
-      "--options",
-      pvFields.join(","),
-    ];
+    if (!response.ok) {
+      throw new LVMError(logs);
+    }
+
+    return reports.flatMap((report) => report.pv);
   }
 
-  async findMany() {
-    const response = await this.subprocess`pvs ${this.report}`;
-    const { report } = response.json<LVMResponse<PhysicalVolumeReport>>();
+  async findOne(name: string): Promise<PhysicalVolume> {
+    const response = await this.subprocess`pvs ${name} ${this.options}`;
 
-    return report.flatMap((report) => report.pv);
-  }
+    const { log: logs, report: reports } =
+      response.json<LVMResponse<PhysicalVolumeReport>>();
 
-  async findOne(name: string) {
-    const response = await this.subprocess`pvs ${name} ${this.report}`;
-    const { report } = response.json<LVMResponse<PhysicalVolumeReport>>();
+    if (!response.ok) {
+      throw new LVMError(logs);
+    }
 
-    const pvs = report.flatMap((report) => report.pv);
-    const pv = pvs.find((pv) => pv.pv_name === name);
+    const pvs = reports.flatMap((report) => report.pv);
+    const pv = pvs.at(0)!;
 
     return pv;
   }
