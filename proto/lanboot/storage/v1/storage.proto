@@ -4,6 +4,8 @@ package lanboot.storage.v1;
 
 service StorageService {
   rpc GetBlockDevices(GetBlockDevicesRequest) returns (GetBlockDevicesResponse);
+  rpc GetPhysicalVolumes(GetPhysicalVolumesRequest) returns (GetPhysicalVolumesResponse);
+  rpc GetVolumeGroups(GetVolumeGroupsRequest) returns (GetVolumeGroupsResponse);
 }
 
 message BlockDeviceId {
@@ -60,4 +62,35 @@ message GetBlockDevicesRequest {}
 
 message GetBlockDevicesResponse {
   repeated BlockDevice block_devices = 1;
+}
+
+message PhysicalVolume {
+  string name = 1;
+  string volume_group = 2;
+  string format = 3;
+  string attributes = 4;
+  uint64 size = 5;
+  uint64 free = 6;
+}
+
+message GetPhysicalVolumesRequest {}
+
+message GetPhysicalVolumesResponse {
+  repeated PhysicalVolume physical_volumes = 1;
+}
+
+message VolumeGroup {
+  string name = 1;
+  string attributes = 2;
+  uint64 size = 3;
+  uint64 free = 4;
+  uint32 pv_count = 5;
+  uint32 lv_count = 6;
+  uint32 snap_count = 7;
+}
+
+message GetVolumeGroupsRequest {}
+
+message GetVolumeGroupsResponse {
+  repeated VolumeGroup volume_groups = 1;
 }

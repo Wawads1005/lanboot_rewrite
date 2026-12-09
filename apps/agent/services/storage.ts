@@ -5,6 +5,8 @@ import type {
 } from "@/fs/sysfs/blockdevices/blockdevice";
 import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/loop";
 import { ScsiBlockDevice, ScsiDevice } from "@/fs/sysfs/blockdevices/scsi";
+import { LogicalVolumeManager } from "@/lvm";
+import type { PhysicalVolume, VolumeGroup } from "@/lvm/types";
 import type { ServiceImpl } from "@connectrpc/connect";
 
 import {
@@ -14,6 +16,8 @@ import {
   type BlockDeviceId as IBlockDeviceId,
   type ScsiBlockDevice as IScsiBlockDevice,
   type LoopBlockDevice as ILoopBlockDevice,
+  type PhysicalVolume as IPhysicalVolume,
+  type VolumeGroup as IVolumeGroup,
 } from "@lanboot/services";
 
 function serializeBlockDeviceId(blockDeviceId: BlockDeviceId): IBlockDeviceId {
@@ -149,12 +153,61 @@ async function serializeBlockDevices(blockDevices: BlockDevice[]) {
   return resolved;
 }
 
+function serializePhysicalVolumes(
+  physicalVolumes: PhysicalVolume[],
+): IPhysicalVolume[] {
+  const resolved: IPhysicalVolume[] = physicalVolumes.map((physicalVolume) => {
+    return {
+      $typeName: "lanboot.storage.v1.PhysicalVolume",
+      attributes: physicalVolume.pv_attr,
+      format: physicalVolume.pv_fmt,
+      name: physicalVolume.pv_name,
+      volumeGroup: physicalVolume.vg_name,
+      free: BigInt(physicalVolume.pv_free),
+      size: BigInt(physicalVolume.pv_size),
+    };
+  });
+
+  return resolved;
+}
+
+function serializeVolumeGroups(volumeGroups: VolumeGroup[]): IVolumeGroup[] {
+  const resolved: IVolumeGroup[] = volumeGroups.map((volumeGroup) => {
+    return {
+      $typeName: "lanboot.storage.v1.VolumeGroup",
+      attributes: volumeGroup.vg_attr,
+      name: volumeGroup.vg_name,
+      size: BigInt(volumeGroup.vg_size),
+      free: BigInt(volumeGroup.vg_free),
+      lvCount: volumeGroup.lv_count,
+      pvCount: volumeGroup.pv_count,
+      snapCount: volumeGroup.snap_count,
+    };
+  });
+
+  return resolved;
+}
+
 class Storage implements ServiceImpl<typeof StorageService> {
   async getBlockDevices() {
     const sysfs = SysFs.open();
     const blockDevices = await sysfs.block.findMany();
 
     return { blockDevices: await serializeBlockDevices(blockDevices) };
+  }
+
+  async getPhysicalVolumes() {
+    const lvm = new LogicalVolumeManager();
+    const physicalVolumes = await lvm.physicalVolume.findMany();
+
+    return { physicalVolumes: serializePhysicalVolumes(physicalVolumes) };
+  }
+
+  async getVolumeGroups() {
+    const lvm = new LogicalVolumeManager();
+    const volumeGroups = await lvm.volumeGroup.findMany();
+
+    return { volumeGroups: serializeVolumeGroups(volumeGroups) };
   }
 }
 
