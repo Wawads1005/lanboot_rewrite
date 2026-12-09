@@ -1,7 +1,10 @@
 {
   "extends": "@lanboot/typescript/base.json",
   "compilerOptions": {
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "paths": {
+      "@lanboot/ui/*": ["./*"]
+    }
   },
   "exclude": ["node_modules"]
 }
