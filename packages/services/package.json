@@ -1,0 +1,29 @@
+{
+  "name": "@lanboot/services",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "tsdown --watch --sourcemap",
+    "build": "tsdown"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@lanboot/tsdown": "workspace:*",
+    "@lanboot/typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "default": "./build/index.js",
+        "types": "./build/index.d.ts"
+      },
+      "require": {
+        "default": "./build/index.cjs",
+        "types": "./build/index.d.cts"
+      }
+    }
+  }
+}

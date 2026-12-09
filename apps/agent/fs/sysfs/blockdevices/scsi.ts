@@ -22,19 +22,19 @@ class ScsiBlockDevice extends BlockDevice {
   async model() {
     const raw = await this.fs.readFile(path.join(this.device, "model"));
 
-    return raw;
+    return raw.trim();
   }
 
   async rev() {
     const raw = await this.fs.readFile(path.join(this.device, "rev"));
 
-    return raw;
+    return raw.trim();
   }
 
   async state() {
     const raw = await this.fs.readFile(path.join(this.device, "state"));
 
-    return raw;
+    return raw.trim();
   }
 
   async type() {
@@ -46,13 +46,13 @@ class ScsiBlockDevice extends BlockDevice {
   async vendor() {
     const raw = await this.fs.readFile(path.join(this.device, "vendor"));
 
-    return raw;
+    return raw.trim();
   }
 
   async wwid() {
     const raw = await this.fs.readFile(path.join(this.device, "wwid"));
 
-    return raw;
+    return raw.trim();
   }
 }
 

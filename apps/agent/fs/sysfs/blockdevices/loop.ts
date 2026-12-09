@@ -17,7 +17,7 @@ class LoopBlockDevice extends BlockDevice {
 
     const raw = await this.fs.readFile(pathname);
 
-    return raw;
+    return raw.trim();
   }
 
   async autoClear() {

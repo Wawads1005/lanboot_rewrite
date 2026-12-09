@@ -17,6 +17,10 @@
     "typescript": "catalog:"
   },
   "dependencies": {
+    "@connectrpc/connect": "^2.3.2",
+    "@connectrpc/connect-fastify": "^2.3.2",
+    "@connectrpc/validate": "^0.2.0",
+    "@lanboot/services": "workspace:*",
     "@lanboot/validator": "workspace:*",
     "fastify": "^5.12.8",
     "zx": "^8.8.5"

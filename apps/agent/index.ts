@@ -1,7 +1,23 @@
+import { fastifyConnectPlugin } from "@connectrpc/connect-fastify";
+import { createValidateInterceptor } from "@connectrpc/validate";
+import { StorageService } from "@lanboot/services";
+
 import { createServer, startServer, stopServer } from "@/lib/server";
+import { Storage } from "@/services/storage";
 
 try {
   const app = await createServer();
+
+  await app.register(fastifyConnectPlugin, {
+    interceptors: [createValidateInterceptor()],
+    routes: (router) => {
+      router.service(StorageService, new Storage());
+    },
+    jsonOptions: {
+      alwaysEmitImplicit: true,
+    },
+  });
+
   const address = await startServer(app);
 
   console.log(`[LOG]: Server listening on: unix://${address}`);

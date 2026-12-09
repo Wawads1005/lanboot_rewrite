@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package lanboot.storage.v1;
+
+service StorageService {
+  rpc GetBlockDevices(GetBlockDevicesRequest) returns (GetBlockDevicesResponse);
+}
+
+message BlockDeviceId {
+  uint32 major = 1;
+  uint32 minor = 2;
+}
+
+message LoopBlockDevice {
+  optional string backing_file = 1;
+  optional bool auto_clear = 2;
+  optional uint64 offset = 3;
+  optional uint64 size_limit = 4;
+}
+
+enum ScsiDevice {
+  SCSI_DEVICE_UNSPECIFIED = 0;
+  SCSI_DEVICE_DIRECT_ACCESS = 1;
+  SCSI_DEVICE_SEQUENTIAL_ACCESS = 2;
+  SCSI_DEVICE_WRITE_ONCE = 3;
+  SCSI_DEVICE_CD_DVD = 4;
+  SCSI_DEVICE_OPTICAL_MEMORY = 5;
+  SCSI_DEVICE_MEDIUM_CHARGER = 6;
+  SCSI_DEVICE_ENCLOSURE_SERVICES = 7;
+  SCSI_DEVICE_SIMPLIFIED_DIRECT_ACCESS = 8;
+}
+
+message ScsiBlockDevice {
+  string model = 1;
+  string revision = 2;
+  string state = 3;
+  ScsiDevice type = 4;
+  string vendor = 5;
+  string wwid = 6;
+}
+
+message BlockDevice {
+  uint32 alignment_offset = 1;
+  uint32 capability = 2;
+  BlockDeviceId dev = 3;
+  uint32 discard_alignment = 4;
+  uint32 disk_sequence = 5;
+  bool removable = 6;
+  bool read_only = 7;
+  uint64 size = 8;
+  oneof device {
+    LoopBlockDevice loop = 9;
+    ScsiBlockDevice scsi = 10;
+  }
+  string name = 11;
+}
+
+message GetBlockDevicesRequest {}
+
+message GetBlockDevicesResponse {
+  repeated BlockDevice block_devices = 1;
+}
