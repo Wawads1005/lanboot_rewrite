@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "NODE_ENV=development dotenv -e .env -- turbo dev",
-    "build": "turbo build"
+    "build": "turbo build",
+    "proto:lint": "buf lint",
+    "proto:generate": "buf generate"
   },
   "devEngines": {
     "packageManager": {

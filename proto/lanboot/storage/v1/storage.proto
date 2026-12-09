@@ -47,12 +47,13 @@ message BlockDevice {
   uint32 disk_sequence = 5;
   bool removable = 6;
   bool read_only = 7;
-  uint64 size = 8;
+  bool hidden = 8;
+  uint64 size = 9;
   oneof device {
-    LoopBlockDevice loop = 9;
-    ScsiBlockDevice scsi = 10;
+    LoopBlockDevice loop = 10;
+    ScsiBlockDevice scsi = 11;
   }
-  string name = 11;
+  string name = 12;
 }
 
 message GetBlockDevicesRequest {}

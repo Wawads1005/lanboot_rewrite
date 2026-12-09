@@ -112,6 +112,7 @@ async function serializeBlockDevices(blockDevices: BlockDevice[]) {
       diskSequence,
       readOnly,
       removable,
+      hidden,
       size,
       device,
     ] = await Promise.all([
@@ -122,6 +123,7 @@ async function serializeBlockDevices(blockDevices: BlockDevice[]) {
       blockDevice.diskSeq(),
       blockDevice.readOnly(),
       blockDevice.removable(),
+      blockDevice.hidden(),
       blockDevice.size(),
       serializeDevice(blockDevice),
     ]);
@@ -135,6 +137,7 @@ async function serializeBlockDevices(blockDevices: BlockDevice[]) {
       diskSequence,
       readOnly,
       removable,
+      hidden,
       size,
       device,
       name: blockDevice.name,
