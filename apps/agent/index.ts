@@ -1,16 +1,10 @@
 import { createServer, startServer, stopServer } from "@/lib/server";
-import { LogicalVolumeManager } from "@/lvm";
 
 try {
   const app = await createServer();
   const address = await startServer(app);
 
   console.log(`[LOG]: Server listening on: unix://${address}`);
-
-  const lvm = new LogicalVolumeManager();
-  const vg = await lvm.volumeGroup.findOne("lanboot");
-
-  console.log(vg);
 
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
 
