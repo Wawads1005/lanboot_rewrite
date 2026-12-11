@@ -5,14 +5,14 @@ import { fastify, type FastifyInstance } from "fastify";
 import { config } from "@/lib/config";
 
 const maxRetries = 5;
+const { dir } = path.parse(config.AGENT_SOCKET);
 
 async function createServer() {
   const app = fastify();
 
-  const { dir } = path.parse(config.AGENT_SOCKET);
-
-  await fs.promises.mkdir(dir, { recursive: true, mode: 0o770 });
-  await fs.promises.chmod(dir, 0o770);
+  // [TODO]: When deploy can safely remove this, as systemd will handle it.
+  await fs.promises.mkdir(dir, { recursive: true, mode: 0o750 });
+  await fs.promises.chown(dir, 0, config.AGENT_GROUP_ID);
 
   return app;
 }
@@ -20,6 +20,9 @@ async function createServer() {
 async function startServer(app: FastifyInstance, retries = 0): Promise<string> {
   try {
     const address = await app.listen({ path: config.AGENT_SOCKET });
+
+    await fs.promises.chown(address, 0, config.AGENT_GROUP_ID);
+    await fs.promises.chmod(address, 0o660);
 
     return address;
   } catch (error) {
@@ -34,7 +37,7 @@ async function startServer(app: FastifyInstance, retries = 0): Promise<string> {
     ) {
       if (error.code === "EADDRINUSE") {
         await fs.promises.unlink(config.AGENT_SOCKET);
-        const address = await startServer(app, retries++);
+        const address = await startServer(app, retries + 1);
 
         return address;
       }
