@@ -5,6 +5,8 @@ allowBuilds:
   '@bufbuild/buf': true
   esbuild: true
 catalog:
+  '@connectrpc/connect': ^2.3.2
+  '@connectrpc/validate': ^0.2.0
   '@types/node': ^26.6.6
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0

@@ -173,6 +173,12 @@ settings:
 
 catalogs:
   default:
+    '@connectrpc/connect':
+      specifier: ^2.3.2
+      version: 2.3.2
+    '@connectrpc/validate':
+      specifier: ^0.2.0
+      version: 0.2.0
     '@types/node':
       specifier: ^26.6.6
       version: 26.6.6
@@ -239,13 +245,13 @@ importers:
   apps/agent:
     dependencies:
       '@connectrpc/connect':
-        specifier: ^2.3.2
+        specifier: 'catalog:'
         version: 2.3.2(@bufbuild/protobuf@2.17.0)
       '@connectrpc/connect-fastify':
         specifier: ^2.3.2
         version: 2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect-node@2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0)))(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))(fastify@5.12.8)
       '@connectrpc/validate':
-        specifier: ^0.2.0
+        specifier: 'catalog:'
         version: 0.2.0(@bufbuild/protobuf@2.17.0)(@bufbuild/protovalidate@1.3.0(@bufbuild/protobuf@2.17.0))(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))
       '@lanboot/services':
         specifier: workspace:*
@@ -282,12 +288,9 @@ importers:
   apps/web:
     dependencies:
       '@connectrpc/connect':
-        specifier: ^2.3.2
+        specifier: 'catalog:'
         version: 2.3.2(@bufbuild/protobuf@2.17.0)
       '@connectrpc/connect-node':
-        specifier: ^2.3.2
-        version: 2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))
-      '@connectrpc/connect-web':
         specifier: ^2.3.2
         version: 2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))
       '@lanboot/services':
@@ -741,12 +744,6 @@ packages:
   '@connectrpc/connect-node@2.3.2':
     resolution: {integrity: sha512-UikFym5jBGgh6b8HYJALedeBxf5utsGNSFA37iRm4JcCX/9Zr15p+8AVJLtP2Wjd3veoO97xJx7OTheXC1a5vQ==}
     engines: {node: '>=22'}
-    peerDependencies:
-      '@bufbuild/protobuf': ^2.7.0
-      '@connectrpc/connect': 2.3.2
-
-  '@connectrpc/connect-web@2.3.2':
-    resolution: {integrity: sha512-ogSvq6s6ZLa31jACW4gLSBCm4xdHNbMpXIYE2qkOnydLKbs4Wed4d/hgpXNX4pOQL++RZ+rauGKF/UjlSSyimQ==}
     peerDependencies:
       '@bufbuild/protobuf': ^2.7.0
       '@connectrpc/connect': 2.3.2
@@ -3871,11 +3868,6 @@ snapshots:
       fastify: 5.12.8
 
   '@connectrpc/connect-node@2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))':
-    dependencies:
-      '@bufbuild/protobuf': 2.17.0
-      '@connectrpc/connect': 2.3.2(@bufbuild/protobuf@2.17.0)
-
-  '@connectrpc/connect-web@2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.3.2(@bufbuild/protobuf@2.17.0)

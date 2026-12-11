@@ -1,14 +1,4 @@
-import { SysFs } from "@/fs/sysfs";
-import type {
-  BlockDevice,
-  BlockDeviceId,
-} from "@/fs/sysfs/blockdevices/blockdevice";
-import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/loop";
-import { ScsiBlockDevice, ScsiDevice } from "@/fs/sysfs/blockdevices/scsi";
-import { LogicalVolumeManager } from "@/lvm";
-import type { PhysicalVolume, VolumeGroup } from "@/lvm/types";
 import type { ServiceImpl } from "@connectrpc/connect";
-
 import {
   ScsiDevice as IScsiDevice,
   StorageService,
@@ -19,6 +9,16 @@ import {
   type PhysicalVolume as IPhysicalVolume,
   type VolumeGroup as IVolumeGroup,
 } from "@lanboot/services";
+
+import { SysFs } from "@/fs/sysfs";
+import type {
+  BlockDevice,
+  BlockDeviceId,
+} from "@/fs/sysfs/blockdevices/blockdevice";
+import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/loop";
+import { ScsiBlockDevice, ScsiDevice } from "@/fs/sysfs/blockdevices/scsi";
+import { LogicalVolumeManager } from "@/lvm";
+import type { PhysicalVolume, VolumeGroup } from "@/lvm/types";
 
 function serializeBlockDeviceId(blockDeviceId: BlockDeviceId): IBlockDeviceId {
   return {
