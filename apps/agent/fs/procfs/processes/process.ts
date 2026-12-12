@@ -131,4 +131,4 @@ function toMountInfos(raw: string) {
 }
 
 export { Process };
-export type { ProcessId };
+export type { ProcessId, MountInfo };

@@ -1,9 +1,10 @@
 import { fastifyConnectPlugin } from "@connectrpc/connect-fastify";
 import { createValidateInterceptor } from "@connectrpc/validate";
-import { StorageService } from "@lanboot/services";
+import { ProcessService, StorageService } from "@lanboot/services";
 
 import { createServer, startServer, stopServer } from "@/lib/server";
 import { Storage } from "@/services/storage";
+import { Process } from "@/services/process";
 
 try {
   const app = await createServer();
@@ -12,6 +13,7 @@ try {
     interceptors: [createValidateInterceptor()],
     routes: (router) => {
       router.service(StorageService, new Storage());
+      router.service(ProcessService, new Process());
     },
     jsonOptions: {
       alwaysEmitImplicit: true,

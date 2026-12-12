@@ -264,4 +264,4 @@ class Storage implements ServiceImpl<typeof StorageService> {
   }
 }
 
-export { Storage };
+export { Storage, serializeBlockDeviceId };

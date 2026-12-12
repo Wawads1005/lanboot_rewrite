@@ -3,7 +3,7 @@ import "server-only";
 import net from "node:net";
 import { createConnectTransport } from "@connectrpc/connect-node";
 import { createClient } from "@connectrpc/connect";
-import { StorageService } from "@lanboot/services";
+import { ProcessService, StorageService } from "@lanboot/services";
 
 import { config } from "@/lib/config";
 
@@ -16,5 +16,6 @@ const transport = createConnectTransport({
 });
 
 const storage = createClient(StorageService, transport);
+const process = createClient(ProcessService, transport);
 
-export { storage };
+export { storage, process };

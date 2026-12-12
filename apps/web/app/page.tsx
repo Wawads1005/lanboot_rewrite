@@ -7,8 +7,10 @@ import {
   getPhysicalVolumes,
   getVolumeGroups,
 } from "@/actions/storage";
+import { getMountInfos } from "@/actions/process";
 import type {
   BlockDevice,
+  MountInfo,
   PhysicalVolume,
   VolumeGroup,
 } from "@lanboot/services";
@@ -28,6 +30,7 @@ function Page() {
     PhysicalVolume[]
   >([]);
   const [volumeGroups, setVolumeGroups] = React.useState<VolumeGroup[]>([]);
+  const [mountInfos, setMountInfos] = React.useState<MountInfo[]>([]);
 
   React.useEffect(() => {
     getBlockDevices({}).then((response) =>
@@ -40,6 +43,8 @@ function Page() {
     getVolumeGroups({}).then((response) =>
       setVolumeGroups(response.volumeGroups),
     );
+
+    getMountInfos({}).then((response) => setMountInfos(response.mountInfos));
   }, []);
 
   function toCodeBlockLine(values: unknown[]) {
@@ -51,7 +56,7 @@ function Page() {
   }
 
   return (
-    <div className="grid grid-cols-3 gap-8">
+    <div className="grid grid-cols-4 gap-8">
       <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>Blockdevices</CodeBlockTitle>
@@ -77,6 +82,13 @@ function Page() {
       <CodeBlock>
         <CodeBlockContent>
           {toCodeBlockLine(volumeGroups).map((line, i) => {
+            return <CodeBlockLine key={i}>{line}</CodeBlockLine>;
+          })}
+        </CodeBlockContent>
+      </CodeBlock>
+      <CodeBlock>
+        <CodeBlockContent className="max-h-80">
+          {toCodeBlockLine(mountInfos).map((line, i) => {
             return <CodeBlockLine key={i}>{line}</CodeBlockLine>;
           })}
         </CodeBlockContent>
