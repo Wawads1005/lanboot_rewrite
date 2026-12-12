@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { DiskBlockDevice } from "@/fs/sysfs/blockdevices/disks/disk";
+import { KernelFsError } from "@/fs/kernel/errors";
 
 enum ScsiDevice {
   DirectAccess = 0,
@@ -58,9 +59,17 @@ class ScsiBlockDevice extends DiskBlockDevice {
       return null;
     }
 
-    const raw = await this.fs.readFile(pathname);
+    try {
+      const raw = await this.fs.readFile(pathname);
 
-    return raw.trim();
+      return raw.trim();
+    } catch (error) {
+      if (error instanceof KernelFsError && error.code === "ENXIO") {
+        return null;
+      }
+
+      throw error;
+    }
   }
 }
 
