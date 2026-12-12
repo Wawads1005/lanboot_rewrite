@@ -50,7 +50,15 @@ class ScsiBlockDevice extends DiskBlockDevice {
   }
 
   async wwid() {
-    const raw = await this.fs.readFile(path.join(this.device, "wwid"));
+    const pathname = path.join(this.device, "wwid");
+
+    const hasWwid = await this.fs.exists(pathname);
+
+    if (!hasWwid) {
+      return null;
+    }
+
+    const raw = await this.fs.readFile(pathname);
 
     return raw.trim();
   }

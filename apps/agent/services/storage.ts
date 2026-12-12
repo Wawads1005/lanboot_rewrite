@@ -101,7 +101,7 @@ async function serializeDisk(disk: DiskBlockDevice): Promise<Disk> {
       state,
       type: serializeScsiDevice(type),
       vendor,
-      wwid,
+      wwid: wwid ?? undefined,
     };
 
     return { case: "scsi", value: scsi };

@@ -38,7 +38,7 @@ message ScsiBlockDevice {
   string state = 3;
   ScsiDevice type = 4;
   string vendor = 5;
-  string wwid = 6;
+  optional string wwid = 6;
 }
 
 message BlockDevice {
