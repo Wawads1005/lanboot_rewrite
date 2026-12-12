@@ -8,6 +8,8 @@ import {
   type LoopBlockDevice as ILoopBlockDevice,
   type PhysicalVolume as IPhysicalVolume,
   type VolumeGroup as IVolumeGroup,
+  type DiskBlockDevice as IDiskBlockDevice,
+  type PartitionBlockDevice as IPartitionBlockDevice,
 } from "@lanboot/services";
 
 import { SysFs } from "@/fs/sysfs";
@@ -15,10 +17,15 @@ import type {
   BlockDevice,
   BlockDeviceId,
 } from "@/fs/sysfs/blockdevices/blockdevice";
-import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/loop";
-import { ScsiBlockDevice, ScsiDevice } from "@/fs/sysfs/blockdevices/scsi";
+import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/disks/loop";
+import {
+  ScsiBlockDevice,
+  ScsiDevice,
+} from "@/fs/sysfs/blockdevices/disks/scsi";
 import { LogicalVolumeManager } from "@/lvm";
 import type { PhysicalVolume, VolumeGroup } from "@/lvm/types";
+import { DiskBlockDevice } from "@/fs/sysfs/blockdevices/disks/disk";
+import { PartitionBlockDevice } from "@/fs/sysfs/blockdevices/partition";
 
 function serializeBlockDeviceId(blockDeviceId: BlockDeviceId): IBlockDeviceId {
   return {
@@ -50,47 +57,65 @@ function serializeScsiDevice(type: ScsiDevice): IScsiDevice {
   }
 }
 
-type Device =
-  | {
-      case: "scsi";
-      value: IScsiBlockDevice;
-    }
+async function serializePartitions(
+  partitions: PartitionBlockDevice[],
+): Promise<IPartitionBlockDevice[]> {
+  const resolved: IPartitionBlockDevice[] = [];
+
+  for (const partition of partitions) {
+    const [start, number] = await Promise.all([
+      partition.start(),
+      partition.number(),
+    ]);
+
+    resolved.push({
+      $typeName: "lanboot.storage.v1.PartitionBlockDevice",
+      start,
+      number,
+    });
+  }
+
+  return resolved;
+}
+
+type Disk =
+  | { case: "scsi"; value: IScsiBlockDevice }
   | { case: "loop"; value: ILoopBlockDevice }
   | { case: undefined; value: undefined };
 
-async function serializeDevice(blockDevice: BlockDevice): Promise<Device> {
-  if (blockDevice instanceof ScsiBlockDevice) {
-    const [model, revision, state, vendor, wwid, type] = await Promise.all([
-      blockDevice.model(),
-      blockDevice.rev(),
-      blockDevice.state(),
-      blockDevice.vendor(),
-      blockDevice.wwid(),
-      blockDevice.type(),
+async function serializeDisk(disk: DiskBlockDevice): Promise<Disk> {
+  if (disk instanceof ScsiBlockDevice) {
+    const [model, revision, state, type, vendor, wwid] = await Promise.all([
+      disk.model(),
+      disk.rev(),
+      disk.state(),
+      disk.type(),
+      disk.vendor(),
+      disk.wwid(),
     ]);
 
-    const device: IScsiBlockDevice = {
+    const scsi: IScsiBlockDevice = {
       $typeName: "lanboot.storage.v1.ScsiBlockDevice",
       model,
       revision,
       state,
+      type: serializeScsiDevice(type),
       vendor,
       wwid,
-      type: serializeScsiDevice(type),
     };
 
-    return { case: "scsi", value: device };
+    return { case: "scsi", value: scsi };
   }
 
-  if (blockDevice instanceof LoopBlockDevice) {
+  if (disk instanceof LoopBlockDevice) {
     const [autoClear, backingFile, offset, sizeLimit] = await Promise.all([
-      blockDevice.autoClear(),
-      blockDevice.backingFile(),
-      blockDevice.offset(),
-      blockDevice.sizeLimit(),
+      disk.autoClear(),
+      disk.backingFile(),
+      disk.offset(),
+      disk.sizeLimit(),
     ]);
 
-    const device: ILoopBlockDevice = {
+    const loop: ILoopBlockDevice = {
       $typeName: "lanboot.storage.v1.LoopBlockDevice",
       autoClear: autoClear ?? undefined,
       backingFile: backingFile ?? undefined,
@@ -98,7 +123,54 @@ async function serializeDevice(blockDevice: BlockDevice): Promise<Device> {
       sizeLimit: sizeLimit ?? undefined,
     };
 
-    return { case: "loop", value: device };
+    return { case: "loop", value: loop };
+  }
+
+  return { case: undefined, value: undefined };
+}
+
+type Device =
+  | { case: "disk"; value: IDiskBlockDevice }
+  | { case: "partition"; value: IPartitionBlockDevice }
+  | { case: undefined; value: undefined };
+
+async function serializeDevice(blockDevice: BlockDevice): Promise<Device> {
+  if (blockDevice instanceof DiskBlockDevice) {
+    const [capability, diskSequence, hidden, removable, partitions] =
+      await Promise.all([
+        blockDevice.capability(),
+        blockDevice.diskSeq(),
+        blockDevice.hidden(),
+        blockDevice.removable(),
+        blockDevice.partitions(),
+      ]);
+
+    const disk: IDiskBlockDevice = {
+      $typeName: "lanboot.storage.v1.DiskBlockDevice",
+      capability,
+      diskSequence,
+      hidden,
+      removable,
+      disk: await serializeDisk(blockDevice),
+      partitions: await serializePartitions(partitions),
+    };
+
+    return { case: "disk", value: disk };
+  }
+
+  if (blockDevice instanceof PartitionBlockDevice) {
+    const [number, start] = await Promise.all([
+      blockDevice.number(),
+      blockDevice.start(),
+    ]);
+
+    const partition: IPartitionBlockDevice = {
+      $typeName: "lanboot.storage.v1.PartitionBlockDevice",
+      number,
+      start,
+    };
+
+    return { case: "partition", value: partition };
   }
 
   return { case: undefined, value: undefined };
@@ -108,43 +180,24 @@ async function serializeBlockDevices(blockDevices: BlockDevice[]) {
   const resolved: IBlockDevice[] = [];
 
   for (const blockDevice of blockDevices) {
-    const [
-      alignmentOffset,
-      capability,
-      dev,
-      discardAlignment,
-      diskSequence,
-      readOnly,
-      removable,
-      hidden,
-      size,
-      device,
-    ] = await Promise.all([
-      blockDevice.alignmentOffset(),
-      blockDevice.capability(),
-      blockDevice.dev(),
-      blockDevice.discardAlignment(),
-      blockDevice.diskSeq(),
-      blockDevice.readOnly(),
-      blockDevice.removable(),
-      blockDevice.hidden(),
-      blockDevice.size(),
-      serializeDevice(blockDevice),
-    ]);
+    const [alignmentOffset, dev, discardAlignment, readOnly, size] =
+      await Promise.all([
+        blockDevice.alignmentOffset(),
+        blockDevice.dev(),
+        blockDevice.discardAlignment(),
+        blockDevice.readOnly(),
+        blockDevice.size(),
+      ]);
 
     const block: IBlockDevice = {
       $typeName: "lanboot.storage.v1.BlockDevice",
       alignmentOffset,
-      capability,
       dev: serializeBlockDeviceId(dev),
       discardAlignment,
-      diskSequence,
       readOnly,
-      removable,
-      hidden,
       size,
-      device,
       name: blockDevice.name,
+      device: await serializeDevice(blockDevice),
     };
 
     resolved.push(block);

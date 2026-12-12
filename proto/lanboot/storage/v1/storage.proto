@@ -43,19 +43,32 @@ message ScsiBlockDevice {
 
 message BlockDevice {
   uint32 alignment_offset = 1;
-  uint32 capability = 2;
-  BlockDeviceId dev = 3;
-  uint32 discard_alignment = 4;
-  uint32 disk_sequence = 5;
-  bool removable = 6;
-  bool read_only = 7;
-  bool hidden = 8;
-  uint64 size = 9;
+  BlockDeviceId dev = 2;
+  uint32 discard_alignment = 3;
+  bool read_only = 4;
+  uint64 size = 5;
   oneof device {
-    LoopBlockDevice loop = 10;
-    ScsiBlockDevice scsi = 11;
+    DiskBlockDevice disk = 6;
+    PartitionBlockDevice partition = 7;
   }
-  string name = 12;
+  string name = 8;
+}
+
+message DiskBlockDevice {
+  uint32 capability = 1;
+  uint64 disk_sequence = 2;
+  bool hidden = 3;
+  bool removable = 4;
+  repeated PartitionBlockDevice partitions = 5;
+  oneof disk {
+    ScsiBlockDevice scsi = 6;
+    LoopBlockDevice loop = 7;
+  }
+}
+
+message PartitionBlockDevice {
+  uint64 start = 1;
+  uint32 number = 2;
 }
 
 message GetBlockDevicesRequest {}

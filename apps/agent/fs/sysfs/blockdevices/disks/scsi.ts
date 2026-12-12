@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { BlockDevice } from "@/fs/sysfs/blockdevices/blockdevice";
+import { DiskBlockDevice } from "@/fs/sysfs/blockdevices/disks/disk";
 
 enum ScsiDevice {
   DirectAccess = 0,
@@ -14,7 +14,7 @@ enum ScsiDevice {
   Unknown = 31,
 }
 
-class ScsiBlockDevice extends BlockDevice {
+class ScsiBlockDevice extends DiskBlockDevice {
   get device() {
     return path.join(this.pathname, "device");
   }

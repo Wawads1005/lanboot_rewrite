@@ -2,8 +2,9 @@ import path from "node:path";
 
 import type { KernelFs } from "@/fs/kernel";
 import { BlockDevice } from "@/fs/sysfs/blockdevices/blockdevice";
-import { ScsiBlockDevice } from "@/fs/sysfs/blockdevices/scsi";
-import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/loop";
+import { ScsiBlockDevice } from "@/fs/sysfs/blockdevices/disks/scsi";
+import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/disks/loop";
+import { PartitionBlockDevice } from "@/fs/sysfs/blockdevices/partition";
 
 class BlockDeviceController {
   constructor(private readonly fs: KernelFs) {}
@@ -29,6 +30,21 @@ class BlockDeviceController {
         );
 
         blockDevices.push(scsiBlockDevice);
+        continue;
+      }
+
+      const isPartition = await this.fs.exists(
+        path.join(pathname, "partition"),
+      );
+
+      if (isPartition) {
+        const partitionBlockDevice = new PartitionBlockDevice(
+          this.fs,
+          this.pathname,
+          entry.name,
+        );
+
+        blockDevices.push(partitionBlockDevice);
         continue;
       }
 

@@ -1,8 +1,8 @@
 import path from "node:path";
 
-import { BlockDevice } from "@/fs/sysfs/blockdevices/blockdevice";
+import { DiskBlockDevice } from "@/fs/sysfs/blockdevices/disks/disk";
 
-class LoopBlockDevice extends BlockDevice {
+class LoopBlockDevice extends DiskBlockDevice {
   get loop() {
     return path.join(this.pathname, "loop");
   }
@@ -22,9 +22,9 @@ class LoopBlockDevice extends BlockDevice {
 
   async autoClear() {
     const pathname = path.join(this.loop, "autoclear");
-    const hasBackingFile = await this.fs.exists(pathname);
+    const hasAutoClear = await this.fs.exists(pathname);
 
-    if (!hasBackingFile) {
+    if (!hasAutoClear) {
       return null;
     }
 
@@ -35,9 +35,9 @@ class LoopBlockDevice extends BlockDevice {
 
   async offset() {
     const pathname = path.join(this.loop, "offset");
-    const hasBackingFile = await this.fs.exists(pathname);
+    const hasOffset = await this.fs.exists(pathname);
 
-    if (!hasBackingFile) {
+    if (!hasOffset) {
       return null;
     }
 
@@ -48,9 +48,9 @@ class LoopBlockDevice extends BlockDevice {
 
   async sizeLimit() {
     const pathname = path.join(this.loop, "sizelimit");
-    const hasBackingFile = await this.fs.exists(pathname);
+    const hasSizeLimit = await this.fs.exists(pathname);
 
-    if (!hasBackingFile) {
+    if (!hasSizeLimit) {
       return null;
     }
 

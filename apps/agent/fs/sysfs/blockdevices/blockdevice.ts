@@ -35,12 +35,6 @@ abstract class BlockDevice {
     return Number(raw);
   }
 
-  async capability() {
-    const raw = await this.fs.readFile(path.join(this.pathname, "capability"));
-
-    return Number(raw);
-  }
-
   async dev(): Promise<BlockDeviceId> {
     const raw = await this.fs.readFile(path.join(this.pathname, "dev"));
 
@@ -53,24 +47,6 @@ abstract class BlockDevice {
     );
 
     return Number(raw);
-  }
-
-  async diskSeq() {
-    const raw = await this.fs.readFile(path.join(this.pathname, "diskseq"));
-
-    return Number(raw);
-  }
-
-  async hidden() {
-    const raw = await this.fs.readFile(path.join(this.pathname, "hidden"));
-
-    return Number(raw) === 1;
-  }
-
-  async removable() {
-    const raw = await this.fs.readFile(path.join(this.pathname, "removable"));
-
-    return Number(raw) === 1;
   }
 
   async readOnly() {
