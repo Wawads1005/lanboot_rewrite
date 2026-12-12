@@ -33,6 +33,10 @@ abstract class DiskBlockDevice extends BlockDevice {
     const partitions: PartitionBlockDevice[] = [];
 
     for (const entry of entries) {
+      if (entry.node !== "DIRECTORY") {
+        continue;
+      }
+
       const isPartition = await this.fs.exists(
         path.join(this.pathname, entry.name, "partition"),
       );

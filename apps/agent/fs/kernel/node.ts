@@ -161,13 +161,7 @@ class NodeKernelFs implements KernelFs {
 
         return true;
       } catch (error) {
-        if (error instanceof Error) {
-          if ("code" in error && error.code === "ENOENT") {
-            return false;
-          }
-        }
-
-        throw error;
+        return false;
       }
     });
   }
