@@ -148,7 +148,8 @@ class NodeKernelFs implements KernelFs {
   async readlink(pathname: string): Promise<string> {
     return await this.tryCatch("readlink", pathname, async (absolute) => {
       const target = await fs.promises.readlink(absolute);
-      const resolved = path.resolve(path.dirname(absolute), target);
+      const parent = await fs.promises.realpath(path.dirname(absolute))
+      const resolved = path.resolve(parent, target);
 
       return path.relative(this.root, resolved);
     });
