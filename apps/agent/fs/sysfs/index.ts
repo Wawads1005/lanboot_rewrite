@@ -10,7 +10,7 @@ class SysFs {
   }
 
   static open(fs?: KernelFs) {
-    const sysfs = new SysFs(fs ?? new NodeKernelFs("/sys/class"));
+    const sysfs = new SysFs(fs ?? new NodeKernelFs("/sys"));
 
     return sysfs;
   }

@@ -60,6 +60,30 @@ abstract class BlockDevice {
 
     return BigInt(raw);
   }
+
+  static async getSubsystems(fs: KernelFs, pathname: string) {
+    const target = await fs.readlink(pathname);
+    const [root = "devices", ...devices] = target.split(path.sep);
+    const subsystems: string[] = [];
+
+    for (const [i] of devices.entries()) {
+      const pathname = path.join(root, ...devices.slice(0, i + 1));
+      const subsystem = path.join(path.join(pathname, "subsystem"));
+
+      const hasSubsystem = await fs.exists(subsystem);
+
+      if (!hasSubsystem) {
+        continue;
+      }
+
+      const target = await fs.readlink(subsystem);
+      const device = path.basename(target);
+
+      subsystems.push(device);
+    }
+
+    return subsystems;
+  }
 }
 
 export { BlockDevice, toBlockDeviceId };
