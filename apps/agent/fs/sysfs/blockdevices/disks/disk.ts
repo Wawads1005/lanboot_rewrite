@@ -29,16 +29,13 @@ abstract class DiskBlockDevice extends BlockDevice {
   }
 
   async partitions() {
-    const entries = await this.fs.readdir(this.pathname);
+    const children = await this.children();
     const partitions: PartitionBlockDevice[] = [];
 
-    for (const entry of entries) {
-      if (entry.node !== "DIRECTORY") {
-        continue;
-      }
-
+    for (const child of children) {
+      const pathname = path.join(this.pathname, child.name);
       const isPartition = await this.fs.exists(
-        path.join(this.pathname, entry.name, "partition"),
+        path.join(pathname, "partition"),
       );
 
       if (!isPartition) {
@@ -48,7 +45,7 @@ abstract class DiskBlockDevice extends BlockDevice {
       const partition = new PartitionBlockDevice(
         this.fs,
         this.pathname,
-        entry.name,
+        child.name,
       );
 
       partitions.push(partition);

@@ -1,5 +1,7 @@
 import path from "node:path";
-import type { KernelFs } from "@/fs/kernel";
+
+import { Queue } from "@/fs/sysfs/blockdevices/queue";
+import { Device, type DeviceInput } from "@/fs/sysfs/devices/device";
 
 interface BlockDeviceId {
   major: number;
@@ -16,15 +18,13 @@ function toBlockDeviceId(raw: string) {
   return blockDeviceId;
 }
 
-abstract class BlockDevice {
-  constructor(
-    protected readonly fs: KernelFs,
-    protected readonly block: string,
-    readonly name: string,
-  ) {}
+class BlockDevice extends Device {
+  readonly queue: Queue;
 
-  get pathname() {
-    return path.join(this.block, this.name);
+  constructor(...input: DeviceInput) {
+    super(...input);
+
+    this.queue = new Queue(this.fs, this.pathname);
   }
 
   async alignmentOffset() {
@@ -59,30 +59,6 @@ abstract class BlockDevice {
     const raw = await this.fs.readFile(path.join(this.pathname, "size"));
 
     return BigInt(raw);
-  }
-
-  static async getSubsystems(fs: KernelFs, pathname: string) {
-    const target = await fs.readlink(pathname);
-    const [root = "devices", ...devices] = target.split(path.sep);
-    const subsystems: string[] = [];
-
-    for (const [i] of devices.entries()) {
-      const pathname = path.join(root, ...devices.slice(0, i + 1));
-      const subsystem = path.join(path.join(pathname, "subsystem"));
-
-      const hasSubsystem = await fs.exists(subsystem);
-
-      if (!hasSubsystem) {
-        continue;
-      }
-
-      const target = await fs.readlink(subsystem);
-      const device = path.basename(target);
-
-      subsystems.push(device);
-    }
-
-    return subsystems;
   }
 }
 

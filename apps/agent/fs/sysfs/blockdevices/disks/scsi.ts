@@ -16,42 +16,42 @@ enum ScsiDevice {
 }
 
 class ScsiBlockDevice extends DiskBlockDevice {
-  get device() {
+  get scsi() {
     return path.join(this.pathname, "device");
   }
 
   async model() {
-    const raw = await this.fs.readFile(path.join(this.device, "model"));
+    const raw = await this.fs.readFile(path.join(this.scsi, "model"));
 
     return raw.trim();
   }
 
-  async rev() {
-    const raw = await this.fs.readFile(path.join(this.device, "rev"));
+  async revision() {
+    const raw = await this.fs.readFile(path.join(this.scsi, "rev"));
 
     return raw.trim();
   }
 
   async state() {
-    const raw = await this.fs.readFile(path.join(this.device, "state"));
+    const raw = await this.fs.readFile(path.join(this.scsi, "state"));
 
     return raw.trim();
   }
 
   async type() {
-    const raw = await this.fs.readFile(path.join(this.device, "type"));
+    const raw = await this.fs.readFile(path.join(this.scsi, "type"));
 
     return Number(raw) as ScsiDevice;
   }
 
   async vendor() {
-    const raw = await this.fs.readFile(path.join(this.device, "vendor"));
+    const raw = await this.fs.readFile(path.join(this.scsi, "vendor"));
 
     return raw.trim();
   }
 
   async wwid() {
-    const pathname = path.join(this.device, "wwid");
+    const pathname = path.join(this.scsi, "wwid");
 
     const hasWwid = await this.fs.exists(pathname);
 

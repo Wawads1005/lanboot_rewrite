@@ -1,18 +1,17 @@
 import path from "node:path";
 
 import type { KernelFs } from "@/fs/kernel";
-import {
-  BlockDevice,
-  toBlockDeviceId,
-} from "@/fs/sysfs/blockdevices/blockdevice";
+import { BlockDevice } from "@/fs/sysfs/blockdevices/blockdevice";
+import { Device, type DeviceInput } from "@/fs/sysfs/devices/device";
 import { ScsiBlockDevice } from "@/fs/sysfs/blockdevices/disks/scsi";
 import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/disks/loop";
+import { PartitionBlockDevice } from "@/fs/sysfs/blockdevices/partition";
 
 class BlockDeviceController {
   constructor(private readonly fs: KernelFs) {}
 
   get pathname() {
-    return "block";
+    return "class/block";
   }
 
   async findMany() {
@@ -21,42 +20,68 @@ class BlockDeviceController {
     const blockDevices: BlockDevice[] = [];
 
     for await (const entry of entries) {
-      const args: [fs: KernelFs, block: string, name: string] = [
-        this.fs,
-        this.pathname,
-        entry.name,
-      ];
       const pathname = path.join(this.pathname, entry.name);
+      const target = await this.fs.readlink(pathname);
+      const { dir, name } = path.parse(target);
 
-      const { major } = toBlockDeviceId(
-        await this.fs.readFile(path.join(pathname, "dev")),
+      const args: DeviceInput = [this.fs, dir, name];
+
+      const hasPartition = await this.fs.exists(
+        path.join(pathname, "partition"),
       );
 
-      if (major === 7) {
+      if (hasPartition) {
+        const partition = new PartitionBlockDevice(...args);
+
+        blockDevices.push(partition);
+        continue;
+      }
+
+      const hasLoop = await this.fs.exists(path.join(pathname, "loop"));
+
+      if (hasLoop) {
         const loop = new LoopBlockDevice(...args);
 
         blockDevices.push(loop);
         continue;
       }
 
-      const subsystems = await BlockDevice.getSubsystems(this.fs, pathname);
+      const hasDeviceMapper = await this.fs.exists(path.join(pathname, "dm"));
 
-      if (subsystems.includes("scsi")) {
+      if (hasDeviceMapper) {
+        // [TODO]: Create a device mapper blockdevice.
+        continue;
+      }
+
+      let device: Device | null = new Device(...args);
+
+      const subsystems = new Set<string>();
+
+      while (device) {
+        const subsystem = await device.subsystem();
+
+        if (subsystem) {
+          subsystems.add(subsystem);
+        }
+
+        device = await device.device();
+      }
+
+      if (subsystems.has("scsi")) {
         const scsi = new ScsiBlockDevice(...args);
 
         blockDevices.push(scsi);
         continue;
       }
 
-      if (subsystems.includes("virtio") && !subsystems.includes("scsi")) {
-        // [TODO]: Create a virtio block device class.
+      if (subsystems.has("nvme")) {
+        // [TODO]: Create nvme blockdevice.
         continue;
       }
 
-      if (subsystems.includes("nvme")) {
-        // [TODO]: Create an nvme block device class.
-        continue;
-      }
+      const blockDevice = new BlockDevice(...args);
+
+      blockDevices.push(blockDevice);
     }
 
     return blockDevices;

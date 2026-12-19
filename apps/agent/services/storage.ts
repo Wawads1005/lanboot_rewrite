@@ -87,7 +87,7 @@ async function serializeDisk(disk: DiskBlockDevice): Promise<Disk> {
   if (disk instanceof ScsiBlockDevice) {
     const [model, revision, state, type, vendor, wwid] = await Promise.all([
       disk.model(),
-      disk.rev(),
+      disk.revision(),
       disk.state(),
       disk.type(),
       disk.vendor(),
