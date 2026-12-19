@@ -5,6 +5,7 @@ import { BlockDevice } from "@/fs/sysfs/blockdevices/blockdevice";
 import { Device, type DeviceInput } from "@/fs/sysfs/devices/device";
 import { ScsiBlockDevice } from "@/fs/sysfs/blockdevices/disks/scsi";
 import { LoopBlockDevice } from "@/fs/sysfs/blockdevices/disks/loop";
+import { NvmeBlockDevice } from "@/fs/sysfs/blockdevices/disks/nvme";
 import { PartitionBlockDevice } from "@/fs/sysfs/blockdevices/partition";
 
 class BlockDeviceController {
@@ -75,7 +76,9 @@ class BlockDeviceController {
       }
 
       if (subsystems.has("nvme")) {
-        // [TODO]: Create nvme blockdevice.
+        const nvme = new NvmeBlockDevice(...args);
+
+        blockDevices.push(nvme);
         continue;
       }
 

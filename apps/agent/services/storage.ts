@@ -10,6 +10,7 @@ import {
   type VolumeGroup as IVolumeGroup,
   type DiskBlockDevice as IDiskBlockDevice,
   type PartitionBlockDevice as IPartitionBlockDevice,
+  type NvmeBlockDevice as INvmeBlockDevice,
 } from "@lanboot/services";
 
 import { SysFs } from "@/fs/sysfs";
@@ -26,6 +27,7 @@ import { LogicalVolumeManager } from "@/lvm";
 import type { PhysicalVolume, VolumeGroup } from "@/lvm/types";
 import { DiskBlockDevice } from "@/fs/sysfs/blockdevices/disks/disk";
 import { PartitionBlockDevice } from "@/fs/sysfs/blockdevices/partition";
+import { NvmeBlockDevice } from "@/fs/sysfs/blockdevices/disks/nvme";
 
 function serializeBlockDeviceId(blockDeviceId: BlockDeviceId): IBlockDeviceId {
   return {
@@ -81,6 +83,7 @@ async function serializePartitions(
 type Disk =
   | { case: "scsi"; value: IScsiBlockDevice }
   | { case: "loop"; value: ILoopBlockDevice }
+  | { case: "nvme"; value: INvmeBlockDevice }
   | { case: undefined; value: undefined };
 
 async function serializeDisk(disk: DiskBlockDevice): Promise<Disk> {
@@ -124,6 +127,25 @@ async function serializeDisk(disk: DiskBlockDevice): Promise<Disk> {
     };
 
     return { case: "loop", value: loop };
+  }
+
+  if (disk instanceof NvmeBlockDevice) {
+    const [model, serial, uuid, wwid] = await Promise.all([
+      disk.model(),
+      disk.serial(),
+      disk.uuid(),
+      disk.wwid(),
+    ]);
+
+    const nvme: INvmeBlockDevice = {
+      $typeName: "lanboot.storage.v1.NvmeBlockDevice",
+      model,
+      serial,
+      uuid,
+      wwid,
+    };
+
+    return { case: "nvme", value: nvme };
   }
 
   return { case: undefined, value: undefined };

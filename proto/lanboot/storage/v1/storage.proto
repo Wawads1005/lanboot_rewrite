@@ -41,6 +41,13 @@ message ScsiBlockDevice {
   optional string wwid = 6;
 }
 
+message NvmeBlockDevice {
+  string model = 1;
+  string wwid = 2;
+  string uuid = 3;
+  string serial = 4;
+}
+
 message BlockDevice {
   uint32 alignment_offset = 1;
   BlockDeviceId dev = 2;
@@ -51,7 +58,7 @@ message BlockDevice {
     DiskBlockDevice disk = 6;
     PartitionBlockDevice partition = 7;
   }
-  string name = 8;
+  string name = 9;
 }
 
 message DiskBlockDevice {
@@ -63,6 +70,7 @@ message DiskBlockDevice {
   oneof disk {
     ScsiBlockDevice scsi = 6;
     LoopBlockDevice loop = 7;
+    NvmeBlockDevice nvme = 8;
   }
 }
 

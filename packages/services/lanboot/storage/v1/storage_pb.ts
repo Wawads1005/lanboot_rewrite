@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lanboot/storage/v1/storage.proto.
  */
 export const file_lanboot_storage_v1_storage: GenFile = /*@__PURE__*/
-  fileDesc("CiBsYW5ib290L3N0b3JhZ2UvdjEvc3RvcmFnZS5wcm90bxISbGFuYm9vdC5zdG9yYWdlLnYxIi0KDUJsb2NrRGV2aWNlSWQSDQoFbWFqb3IYASABKA0SDQoFbWlub3IYAiABKA0irQEKD0xvb3BCbG9ja0RldmljZRIZCgxiYWNraW5nX2ZpbGUYASABKAlIAIgBARIXCgphdXRvX2NsZWFyGAIgASgISAGIAQESEwoGb2Zmc2V0GAMgASgESAKIAQESFwoKc2l6ZV9saW1pdBgEIAEoBEgDiAEBQg8KDV9iYWNraW5nX2ZpbGVCDQoLX2F1dG9fY2xlYXJCCQoHX29mZnNldEINCgtfc2l6ZV9saW1pdCKbAQoPU2NzaUJsb2NrRGV2aWNlEg0KBW1vZGVsGAEgASgJEhAKCHJldmlzaW9uGAIgASgJEg0KBXN0YXRlGAMgASgJEiwKBHR5cGUYBCABKA4yHi5sYW5ib290LnN0b3JhZ2UudjEuU2NzaURldmljZRIOCgZ2ZW5kb3IYBSABKAkSEQoEd3dpZBgGIAEoCUgAiAEBQgcKBV93d2lkIp8CCgtCbG9ja0RldmljZRIYChBhbGlnbm1lbnRfb2Zmc2V0GAEgASgNEi4KA2RldhgCIAEoCzIhLmxhbmJvb3Quc3RvcmFnZS52MS5CbG9ja0RldmljZUlkEhkKEWRpc2NhcmRfYWxpZ25tZW50GAMgASgNEhEKCXJlYWRfb25seRgEIAEoCBIMCgRzaXplGAUgASgEEjMKBGRpc2sYBiABKAsyIy5sYW5ib290LnN0b3JhZ2UudjEuRGlza0Jsb2NrRGV2aWNlSAASPQoJcGFydGl0aW9uGAcgASgLMigubGFuYm9vdC5zdG9yYWdlLnYxLlBhcnRpdGlvbkJsb2NrRGV2aWNlSAASDAoEbmFtZRgIIAEoCUIICgZkZXZpY2UijwIKD0Rpc2tCbG9ja0RldmljZRISCgpjYXBhYmlsaXR5GAEgASgNEhUKDWRpc2tfc2VxdWVuY2UYAiABKAQSDgoGaGlkZGVuGAMgASgIEhEKCXJlbW92YWJsZRgEIAEoCBI8CgpwYXJ0aXRpb25zGAUgAygLMigubGFuYm9vdC5zdG9yYWdlLnYxLlBhcnRpdGlvbkJsb2NrRGV2aWNlEjMKBHNjc2kYBiABKAsyIy5sYW5ib290LnN0b3JhZ2UudjEuU2NzaUJsb2NrRGV2aWNlSAASMwoEbG9vcBgHIAEoCzIjLmxhbmJvb3Quc3RvcmFnZS52MS5Mb29wQmxvY2tEZXZpY2VIAEIGCgRkaXNrIjUKFFBhcnRpdGlvbkJsb2NrRGV2aWNlEg0KBXN0YXJ0GAEgASgEEg4KBm51bWJlchgCIAEoDSIYChZHZXRCbG9ja0RldmljZXNSZXF1ZXN0IlEKF0dldEJsb2NrRGV2aWNlc1Jlc3BvbnNlEjYKDWJsb2NrX2RldmljZXMYASADKAsyHy5sYW5ib290LnN0b3JhZ2UudjEuQmxvY2tEZXZpY2UidAoOUGh5c2ljYWxWb2x1bWUSDAoEbmFtZRgBIAEoCRIUCgx2b2x1bWVfZ3JvdXAYAiABKAkSDgoGZm9ybWF0GAMgASgJEhIKCmF0dHJpYnV0ZXMYBCABKAkSDAoEc2l6ZRgFIAEoBBIMCgRmcmVlGAYgASgEIhsKGUdldFBoeXNpY2FsVm9sdW1lc1JlcXVlc3QiWgoaR2V0UGh5c2ljYWxWb2x1bWVzUmVzcG9uc2USPAoQcGh5c2ljYWxfdm9sdW1lcxgBIAMoCzIiLmxhbmJvb3Quc3RvcmFnZS52MS5QaHlzaWNhbFZvbHVtZSKDAQoLVm9sdW1lR3JvdXASDAoEbmFtZRgBIAEoCRISCgphdHRyaWJ1dGVzGAIgASgJEgwKBHNpemUYAyABKAQSDAoEZnJlZRgEIAEoBBIQCghwdl9jb3VudBgFIAEoDRIQCghsdl9jb3VudBgGIAEoDRISCgpzbmFwX2NvdW50GAcgASgNIhgKFkdldFZvbHVtZUdyb3Vwc1JlcXVlc3QiUQoXR2V0Vm9sdW1lR3JvdXBzUmVzcG9uc2USNgoNdm9sdW1lX2dyb3VwcxgBIAMoCzIfLmxhbmJvb3Quc3RvcmFnZS52MS5Wb2x1bWVHcm91cCqtAgoKU2NzaURldmljZRIbChdTQ1NJX0RFVklDRV9VTlNQRUNJRklFRBAAEh0KGVNDU0lfREVWSUNFX0RJUkVDVF9BQ0NFU1MQARIhCh1TQ1NJX0RFVklDRV9TRVFVRU5USUFMX0FDQ0VTUxACEhoKFlNDU0lfREVWSUNFX1dSSVRFX09OQ0UQAxIWChJTQ1NJX0RFVklDRV9DRF9EVkQQBBIeChpTQ1NJX0RFVklDRV9PUFRJQ0FMX01FTU9SWRAFEh4KGlNDU0lfREVWSUNFX01FRElVTV9DSEFSR0VSEAYSIgoeU0NTSV9ERVZJQ0VfRU5DTE9TVVJFX1NFUlZJQ0VTEAcSKAokU0NTSV9ERVZJQ0VfU0lNUExJRklFRF9ESVJFQ1RfQUNDRVNTEAgy3QIKDlN0b3JhZ2VTZXJ2aWNlEmoKD0dldEJsb2NrRGV2aWNlcxIqLmxhbmJvb3Quc3RvcmFnZS52MS5HZXRCbG9ja0RldmljZXNSZXF1ZXN0GisubGFuYm9vdC5zdG9yYWdlLnYxLkdldEJsb2NrRGV2aWNlc1Jlc3BvbnNlEnMKEkdldFBoeXNpY2FsVm9sdW1lcxItLmxhbmJvb3Quc3RvcmFnZS52MS5HZXRQaHlzaWNhbFZvbHVtZXNSZXF1ZXN0Gi4ubGFuYm9vdC5zdG9yYWdlLnYxLkdldFBoeXNpY2FsVm9sdW1lc1Jlc3BvbnNlEmoKD0dldFZvbHVtZUdyb3VwcxIqLmxhbmJvb3Quc3RvcmFnZS52MS5HZXRWb2x1bWVHcm91cHNSZXF1ZXN0GisubGFuYm9vdC5zdG9yYWdlLnYxLkdldFZvbHVtZUdyb3Vwc1Jlc3BvbnNlYgZwcm90bzM");
+  fileDesc("CiBsYW5ib290L3N0b3JhZ2UvdjEvc3RvcmFnZS5wcm90bxISbGFuYm9vdC5zdG9yYWdlLnYxIi0KDUJsb2NrRGV2aWNlSWQSDQoFbWFqb3IYASABKA0SDQoFbWlub3IYAiABKA0irQEKD0xvb3BCbG9ja0RldmljZRIZCgxiYWNraW5nX2ZpbGUYASABKAlIAIgBARIXCgphdXRvX2NsZWFyGAIgASgISAGIAQESEwoGb2Zmc2V0GAMgASgESAKIAQESFwoKc2l6ZV9saW1pdBgEIAEoBEgDiAEBQg8KDV9iYWNraW5nX2ZpbGVCDQoLX2F1dG9fY2xlYXJCCQoHX29mZnNldEINCgtfc2l6ZV9saW1pdCKbAQoPU2NzaUJsb2NrRGV2aWNlEg0KBW1vZGVsGAEgASgJEhAKCHJldmlzaW9uGAIgASgJEg0KBXN0YXRlGAMgASgJEiwKBHR5cGUYBCABKA4yHi5sYW5ib290LnN0b3JhZ2UudjEuU2NzaURldmljZRIOCgZ2ZW5kb3IYBSABKAkSEQoEd3dpZBgGIAEoCUgAiAEBQgcKBV93d2lkIkwKD052bWVCbG9ja0RldmljZRINCgVtb2RlbBgBIAEoCRIMCgR3d2lkGAIgASgJEgwKBHV1aWQYAyABKAkSDgoGc2VyaWFsGAQgASgJIp8CCgtCbG9ja0RldmljZRIYChBhbGlnbm1lbnRfb2Zmc2V0GAEgASgNEi4KA2RldhgCIAEoCzIhLmxhbmJvb3Quc3RvcmFnZS52MS5CbG9ja0RldmljZUlkEhkKEWRpc2NhcmRfYWxpZ25tZW50GAMgASgNEhEKCXJlYWRfb25seRgEIAEoCBIMCgRzaXplGAUgASgEEjMKBGRpc2sYBiABKAsyIy5sYW5ib290LnN0b3JhZ2UudjEuRGlza0Jsb2NrRGV2aWNlSAASPQoJcGFydGl0aW9uGAcgASgLMigubGFuYm9vdC5zdG9yYWdlLnYxLlBhcnRpdGlvbkJsb2NrRGV2aWNlSAASDAoEbmFtZRgJIAEoCUIICgZkZXZpY2UixAIKD0Rpc2tCbG9ja0RldmljZRISCgpjYXBhYmlsaXR5GAEgASgNEhUKDWRpc2tfc2VxdWVuY2UYAiABKAQSDgoGaGlkZGVuGAMgASgIEhEKCXJlbW92YWJsZRgEIAEoCBI8CgpwYXJ0aXRpb25zGAUgAygLMigubGFuYm9vdC5zdG9yYWdlLnYxLlBhcnRpdGlvbkJsb2NrRGV2aWNlEjMKBHNjc2kYBiABKAsyIy5sYW5ib290LnN0b3JhZ2UudjEuU2NzaUJsb2NrRGV2aWNlSAASMwoEbG9vcBgHIAEoCzIjLmxhbmJvb3Quc3RvcmFnZS52MS5Mb29wQmxvY2tEZXZpY2VIABIzCgRudm1lGAggASgLMiMubGFuYm9vdC5zdG9yYWdlLnYxLk52bWVCbG9ja0RldmljZUgAQgYKBGRpc2siNQoUUGFydGl0aW9uQmxvY2tEZXZpY2USDQoFc3RhcnQYASABKAQSDgoGbnVtYmVyGAIgASgNIhgKFkdldEJsb2NrRGV2aWNlc1JlcXVlc3QiUQoXR2V0QmxvY2tEZXZpY2VzUmVzcG9uc2USNgoNYmxvY2tfZGV2aWNlcxgBIAMoCzIfLmxhbmJvb3Quc3RvcmFnZS52MS5CbG9ja0RldmljZSJ0Cg5QaHlzaWNhbFZvbHVtZRIMCgRuYW1lGAEgASgJEhQKDHZvbHVtZV9ncm91cBgCIAEoCRIOCgZmb3JtYXQYAyABKAkSEgoKYXR0cmlidXRlcxgEIAEoCRIMCgRzaXplGAUgASgEEgwKBGZyZWUYBiABKAQiGwoZR2V0UGh5c2ljYWxWb2x1bWVzUmVxdWVzdCJaChpHZXRQaHlzaWNhbFZvbHVtZXNSZXNwb25zZRI8ChBwaHlzaWNhbF92b2x1bWVzGAEgAygLMiIubGFuYm9vdC5zdG9yYWdlLnYxLlBoeXNpY2FsVm9sdW1lIoMBCgtWb2x1bWVHcm91cBIMCgRuYW1lGAEgASgJEhIKCmF0dHJpYnV0ZXMYAiABKAkSDAoEc2l6ZRgDIAEoBBIMCgRmcmVlGAQgASgEEhAKCHB2X2NvdW50GAUgASgNEhAKCGx2X2NvdW50GAYgASgNEhIKCnNuYXBfY291bnQYByABKA0iGAoWR2V0Vm9sdW1lR3JvdXBzUmVxdWVzdCJRChdHZXRWb2x1bWVHcm91cHNSZXNwb25zZRI2Cg12b2x1bWVfZ3JvdXBzGAEgAygLMh8ubGFuYm9vdC5zdG9yYWdlLnYxLlZvbHVtZUdyb3VwKq0CCgpTY3NpRGV2aWNlEhsKF1NDU0lfREVWSUNFX1VOU1BFQ0lGSUVEEAASHQoZU0NTSV9ERVZJQ0VfRElSRUNUX0FDQ0VTUxABEiEKHVNDU0lfREVWSUNFX1NFUVVFTlRJQUxfQUNDRVNTEAISGgoWU0NTSV9ERVZJQ0VfV1JJVEVfT05DRRADEhYKElNDU0lfREVWSUNFX0NEX0RWRBAEEh4KGlNDU0lfREVWSUNFX09QVElDQUxfTUVNT1JZEAUSHgoaU0NTSV9ERVZJQ0VfTUVESVVNX0NIQVJHRVIQBhIiCh5TQ1NJX0RFVklDRV9FTkNMT1NVUkVfU0VSVklDRVMQBxIoCiRTQ1NJX0RFVklDRV9TSU1QTElGSUVEX0RJUkVDVF9BQ0NFU1MQCDLdAgoOU3RvcmFnZVNlcnZpY2USagoPR2V0QmxvY2tEZXZpY2VzEioubGFuYm9vdC5zdG9yYWdlLnYxLkdldEJsb2NrRGV2aWNlc1JlcXVlc3QaKy5sYW5ib290LnN0b3JhZ2UudjEuR2V0QmxvY2tEZXZpY2VzUmVzcG9uc2UScwoSR2V0UGh5c2ljYWxWb2x1bWVzEi0ubGFuYm9vdC5zdG9yYWdlLnYxLkdldFBoeXNpY2FsVm9sdW1lc1JlcXVlc3QaLi5sYW5ib290LnN0b3JhZ2UudjEuR2V0UGh5c2ljYWxWb2x1bWVzUmVzcG9uc2USagoPR2V0Vm9sdW1lR3JvdXBzEioubGFuYm9vdC5zdG9yYWdlLnYxLkdldFZvbHVtZUdyb3Vwc1JlcXVlc3QaKy5sYW5ib290LnN0b3JhZ2UudjEuR2V0Vm9sdW1lR3JvdXBzUmVzcG9uc2ViBnByb3RvMw");
 
 /**
  * @generated from message lanboot.storage.v1.BlockDeviceId
@@ -109,6 +109,38 @@ export const ScsiBlockDeviceSchema: GenMessage<ScsiBlockDevice> = /*@__PURE__*/
   messageDesc(file_lanboot_storage_v1_storage, 2);
 
 /**
+ * @generated from message lanboot.storage.v1.NvmeBlockDevice
+ */
+export type NvmeBlockDevice = Message<"lanboot.storage.v1.NvmeBlockDevice"> & {
+  /**
+   * @generated from field: string model = 1;
+   */
+  model: string;
+
+  /**
+   * @generated from field: string wwid = 2;
+   */
+  wwid: string;
+
+  /**
+   * @generated from field: string uuid = 3;
+   */
+  uuid: string;
+
+  /**
+   * @generated from field: string serial = 4;
+   */
+  serial: string;
+};
+
+/**
+ * Describes the message lanboot.storage.v1.NvmeBlockDevice.
+ * Use `create(NvmeBlockDeviceSchema)` to create a new message.
+ */
+export const NvmeBlockDeviceSchema: GenMessage<NvmeBlockDevice> = /*@__PURE__*/
+  messageDesc(file_lanboot_storage_v1_storage, 3);
+
+/**
  * @generated from message lanboot.storage.v1.BlockDevice
  */
 export type BlockDevice = Message<"lanboot.storage.v1.BlockDevice"> & {
@@ -155,7 +187,7 @@ export type BlockDevice = Message<"lanboot.storage.v1.BlockDevice"> & {
   } | { case: undefined; value?: undefined };
 
   /**
-   * @generated from field: string name = 8;
+   * @generated from field: string name = 9;
    */
   name: string;
 };
@@ -165,7 +197,7 @@ export type BlockDevice = Message<"lanboot.storage.v1.BlockDevice"> & {
  * Use `create(BlockDeviceSchema)` to create a new message.
  */
 export const BlockDeviceSchema: GenMessage<BlockDevice> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 3);
+  messageDesc(file_lanboot_storage_v1_storage, 4);
 
 /**
  * @generated from message lanboot.storage.v1.DiskBlockDevice
@@ -211,6 +243,12 @@ export type DiskBlockDevice = Message<"lanboot.storage.v1.DiskBlockDevice"> & {
      */
     value: LoopBlockDevice;
     case: "loop";
+  } | {
+    /**
+     * @generated from field: lanboot.storage.v1.NvmeBlockDevice nvme = 8;
+     */
+    value: NvmeBlockDevice;
+    case: "nvme";
   } | { case: undefined; value?: undefined };
 };
 
@@ -219,7 +257,7 @@ export type DiskBlockDevice = Message<"lanboot.storage.v1.DiskBlockDevice"> & {
  * Use `create(DiskBlockDeviceSchema)` to create a new message.
  */
 export const DiskBlockDeviceSchema: GenMessage<DiskBlockDevice> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 4);
+  messageDesc(file_lanboot_storage_v1_storage, 5);
 
 /**
  * @generated from message lanboot.storage.v1.PartitionBlockDevice
@@ -241,7 +279,7 @@ export type PartitionBlockDevice = Message<"lanboot.storage.v1.PartitionBlockDev
  * Use `create(PartitionBlockDeviceSchema)` to create a new message.
  */
 export const PartitionBlockDeviceSchema: GenMessage<PartitionBlockDevice> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 5);
+  messageDesc(file_lanboot_storage_v1_storage, 6);
 
 /**
  * @generated from message lanboot.storage.v1.GetBlockDevicesRequest
@@ -254,7 +292,7 @@ export type GetBlockDevicesRequest = Message<"lanboot.storage.v1.GetBlockDevices
  * Use `create(GetBlockDevicesRequestSchema)` to create a new message.
  */
 export const GetBlockDevicesRequestSchema: GenMessage<GetBlockDevicesRequest> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 6);
+  messageDesc(file_lanboot_storage_v1_storage, 7);
 
 /**
  * @generated from message lanboot.storage.v1.GetBlockDevicesResponse
@@ -271,7 +309,7 @@ export type GetBlockDevicesResponse = Message<"lanboot.storage.v1.GetBlockDevice
  * Use `create(GetBlockDevicesResponseSchema)` to create a new message.
  */
 export const GetBlockDevicesResponseSchema: GenMessage<GetBlockDevicesResponse> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 7);
+  messageDesc(file_lanboot_storage_v1_storage, 8);
 
 /**
  * @generated from message lanboot.storage.v1.PhysicalVolume
@@ -313,7 +351,7 @@ export type PhysicalVolume = Message<"lanboot.storage.v1.PhysicalVolume"> & {
  * Use `create(PhysicalVolumeSchema)` to create a new message.
  */
 export const PhysicalVolumeSchema: GenMessage<PhysicalVolume> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 8);
+  messageDesc(file_lanboot_storage_v1_storage, 9);
 
 /**
  * @generated from message lanboot.storage.v1.GetPhysicalVolumesRequest
@@ -326,7 +364,7 @@ export type GetPhysicalVolumesRequest = Message<"lanboot.storage.v1.GetPhysicalV
  * Use `create(GetPhysicalVolumesRequestSchema)` to create a new message.
  */
 export const GetPhysicalVolumesRequestSchema: GenMessage<GetPhysicalVolumesRequest> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 9);
+  messageDesc(file_lanboot_storage_v1_storage, 10);
 
 /**
  * @generated from message lanboot.storage.v1.GetPhysicalVolumesResponse
@@ -343,7 +381,7 @@ export type GetPhysicalVolumesResponse = Message<"lanboot.storage.v1.GetPhysical
  * Use `create(GetPhysicalVolumesResponseSchema)` to create a new message.
  */
 export const GetPhysicalVolumesResponseSchema: GenMessage<GetPhysicalVolumesResponse> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 10);
+  messageDesc(file_lanboot_storage_v1_storage, 11);
 
 /**
  * @generated from message lanboot.storage.v1.VolumeGroup
@@ -390,7 +428,7 @@ export type VolumeGroup = Message<"lanboot.storage.v1.VolumeGroup"> & {
  * Use `create(VolumeGroupSchema)` to create a new message.
  */
 export const VolumeGroupSchema: GenMessage<VolumeGroup> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 11);
+  messageDesc(file_lanboot_storage_v1_storage, 12);
 
 /**
  * @generated from message lanboot.storage.v1.GetVolumeGroupsRequest
@@ -403,7 +441,7 @@ export type GetVolumeGroupsRequest = Message<"lanboot.storage.v1.GetVolumeGroups
  * Use `create(GetVolumeGroupsRequestSchema)` to create a new message.
  */
 export const GetVolumeGroupsRequestSchema: GenMessage<GetVolumeGroupsRequest> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 12);
+  messageDesc(file_lanboot_storage_v1_storage, 13);
 
 /**
  * @generated from message lanboot.storage.v1.GetVolumeGroupsResponse
@@ -420,7 +458,7 @@ export type GetVolumeGroupsResponse = Message<"lanboot.storage.v1.GetVolumeGroup
  * Use `create(GetVolumeGroupsResponseSchema)` to create a new message.
  */
 export const GetVolumeGroupsResponseSchema: GenMessage<GetVolumeGroupsResponse> = /*@__PURE__*/
-  messageDesc(file_lanboot_storage_v1_storage, 13);
+  messageDesc(file_lanboot_storage_v1_storage, 14);
 
 /**
  * @generated from enum lanboot.storage.v1.ScsiDevice
