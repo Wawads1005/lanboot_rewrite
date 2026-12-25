@@ -1,9 +1,9 @@
 import path from "node:path";
 
 import type { KernelFs } from "@/fs/kernel";
-import { Device, type DeviceInput } from "@/fs/sysfs/devices/device";
+import { Device } from "@/fs/sysfs/devices/device";
 
-class DevicesController {
+class DeviceController {
   constructor(private readonly fs: KernelFs) {}
 
   get pathname() {
@@ -11,27 +11,39 @@ class DevicesController {
   }
 
   async findMany() {
-    const entries = await this.fs.readdir(this.pathname);
+    const stack: string[] = [this.pathname];
     const devices: Device[] = [];
 
-    for (const entry of entries) {
-      const pathname = path.join(this.pathname, entry.name);
-      const uevent = path.join(pathname, "uevent");
+    while (stack.length > 0) {
+      const current = stack.pop();
 
-      const hasUevent = await this.fs.exists(uevent);
-
-      if (!hasUevent) {
-        continue;
+      if (!current) {
+        break;
       }
 
-      const args: DeviceInput = [this.fs, this.pathname, entry.name];
+      const entries = await this.fs.readdir(current);
 
-      const device = new Device(...args);
-      devices.push(device);
+      for (const entry of entries) {
+        if (entry.node !== "DIRECTORY") {
+          continue;
+        }
+
+        const pathname = path.join(current, entry.name);
+
+        const hasUevent = await this.fs.exists(path.join(pathname, "uevent"));
+
+        if (!hasUevent) {
+          stack.push(pathname);
+        } else {
+          const device = new Device(this.fs, current, entry.name);
+
+          devices.push(device);
+        }
+      }
     }
 
     return devices;
   }
 }
 
-export { DevicesController };
+export { DeviceController };

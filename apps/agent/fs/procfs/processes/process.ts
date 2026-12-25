@@ -2,12 +2,9 @@ import os from "node:os";
 import path from "node:path";
 
 import type { KernelFs } from "@/fs/kernel";
-import {
-  toBlockDeviceId,
-  type BlockDeviceId,
-} from "@/fs/sysfs/blockdevices/blockdevice";
 
 import { decodePath } from "@/lib/utils";
+import { toDeviceId, type DeviceId } from "@/fs/sysfs/devices/device";
 
 type ProcessId = "self" | number;
 
@@ -20,7 +17,7 @@ interface ControlGroup {
 interface MountInfo {
   id: number;
   parentId: number;
-  blockDeviceId: BlockDeviceId;
+  deviceId: DeviceId;
   root: string;
   mountPoint: string;
   mountOptions: string[];
@@ -101,7 +98,7 @@ function toMountInfos(raw: string) {
     const [
       id,
       parentId,
-      blockDeviceId = "",
+      deviceId = "",
       root = "",
       mountPoint = "",
       mountOptions = "",
@@ -114,7 +111,7 @@ function toMountInfos(raw: string) {
     const mountInfo: MountInfo = {
       id: Number(id),
       parentId: Number(parentId),
-      blockDeviceId: toBlockDeviceId(blockDeviceId),
+      deviceId: toDeviceId(deviceId),
       root: decodePath(root),
       mountPoint: decodePath(mountPoint),
       mountOptions: mountOptions.split(","),

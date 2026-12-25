@@ -1,24 +1,31 @@
 import path from "node:path";
+import os from "node:os";
 
 import type { KernelFs } from "@/fs/kernel";
 import { Power } from "@/fs/sysfs/devices/power";
 
-type DeviceInput = [fs: KernelFs, devices: string, name: string];
+interface DeviceSubsystem {
+  type: "bus" | "class";
+  name: string;
+}
+
+interface DeviceId {
+  major: number;
+  minor: number;
+}
+
+function toDeviceId(raw: string): DeviceId {
+  const [major = 0, minor = 0] = raw.trim().split(":", 2).map(Number);
+
+  return { major, minor };
+}
 
 class Device {
-  protected readonly fs: KernelFs;
-  protected readonly devices: string;
-  readonly name: string;
-  readonly power: Power;
-
-  constructor(...input: DeviceInput) {
-    const [fs, devices, name] = input;
-
-    this.fs = fs;
-    this.devices = devices;
-    this.name = name;
-    this.power = new Power(this.fs, this.pathname);
-  }
+  constructor(
+    protected readonly fs: KernelFs,
+    protected readonly devices: string,
+    readonly name: string,
+  ) {}
 
   get pathname() {
     return path.join(this.devices, this.name);
@@ -28,35 +35,74 @@ class Device {
     const pathname = path.join(this.pathname, "uevent");
 
     const raw = await this.fs.readFile(pathname);
-    const lines = raw.split(/\s+/).filter(Boolean);
+    const lines = raw.split(os.EOL);
 
-    const events: Record<string, string | null> = {};
+    const records: Record<string, string | null> = {};
 
     for (const line of lines) {
-      const separator = line.indexOf("=");
+      const separatorIdx = line.indexOf("=");
 
-      if (separator === -1) {
+      if (separatorIdx === -1) {
         continue;
       }
 
-      const key = line.slice(0, separator);
-      const value = line.slice(separator + 1);
+      const key = line.slice(0, separatorIdx);
+      const value = line.slice(separatorIdx + 1);
 
       if (!key) {
         continue;
       }
 
-      events[key] = value;
+      records[key] = value ? value.trim() : null;
     }
 
-    return events;
+    return records;
+  }
+
+  async power() {
+    const pathname = path.join(this.pathname, "power");
+    const hasPower = await this.fs.exists(pathname);
+
+    if (!hasPower) {
+      return null;
+    }
+
+    const stats = await this.fs.lstat(pathname);
+
+    if (stats.node !== "DIRECTORY") {
+      return null;
+    }
+
+    const power = new Power(this.fs, this.pathname);
+
+    return power;
+  }
+
+  async subsystem(): Promise<DeviceSubsystem | null> {
+    const pathname = path.join(this.pathname, "subsystem");
+    const hasSubsystem = await this.fs.exists(pathname);
+
+    if (!hasSubsystem) {
+      return null;
+    }
+
+    const stats = await this.fs.lstat(pathname);
+
+    if (stats.node !== "SYMLINK") {
+      return null;
+    }
+
+    const target = await this.fs.readlink(pathname);
+    const { dir, base } = path.parse(target);
+
+    return { type: dir, name: base } as DeviceSubsystem;
   }
 
   async device() {
     const pathname = path.join(this.pathname, "device");
-    const hasParent = await this.fs.exists(pathname);
+    const hasDevice = await this.fs.exists(pathname);
 
-    if (!hasParent) {
+    if (!hasDevice) {
       return null;
     }
 
@@ -74,44 +120,56 @@ class Device {
     return device;
   }
 
-  async subsystem() {
-    const pathname = path.join(this.pathname, "subsystem");
-    const hasSubsystem = await this.fs.exists(pathname);
+  async children() {
+    const stack: string[] = [this.pathname];
+    const devices: Device[] = [];
 
-    if (!hasSubsystem) {
+    while (stack.length > 0) {
+      const current = stack.pop();
+
+      if (!current) {
+        break;
+      }
+
+      const entries = await this.fs.readdir(current);
+
+      for (const entry of entries) {
+        if (entry.node !== "DIRECTORY") {
+          continue;
+        }
+
+        const pathname = path.join(current, entry.name);
+
+        const hasUevent = await this.fs.exists(path.join(pathname, "uevent"));
+
+        if (!hasUevent) {
+          stack.push(pathname);
+        } else {
+          const device = new Device(this.fs, current, entry.name);
+
+          devices.push(device);
+        }
+      }
+    }
+
+    return devices;
+  }
+
+  async deviceId(): Promise<DeviceId | null> {
+    const pathname = path.join(this.pathname, "dev");
+
+    const hasDeviceId = await this.fs.exists(pathname);
+
+    if (!hasDeviceId) {
       return null;
     }
 
-    const target = await this.fs.readlink(pathname);
-    const { base } = path.parse(target);
+    const raw = await this.fs.readFile(pathname);
+    const deviceId = toDeviceId(raw);
 
-    return base;
-  }
-
-  async children() {
-    const entries = await this.fs.readdir(this.pathname);
-
-    const children: Device[] = [];
-
-    for (const entry of entries) {
-      const pathname = path.join(this.pathname, entry.name);
-      const uevent = path.join(pathname, "uevent");
-
-      const hasUevent = await this.fs.exists(uevent);
-
-      if (!hasUevent) {
-        continue;
-      }
-
-      const args: DeviceInput = [this.fs, this.pathname, entry.name];
-
-      const device = new Device(...args);
-      children.push(device);
-    }
-
-    return children;
+    return deviceId;
   }
 }
 
-export type { DeviceInput };
-export { Device };
+export type { DeviceSubsystem, DeviceId };
+export { Device, toDeviceId };
