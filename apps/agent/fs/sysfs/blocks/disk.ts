@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { Block } from "@/fs/sysfs/blocks/block";
+import { Partition } from "@/fs/sysfs/blocks/partition";
 
 class Disk extends Block {
   async removable(): Promise<boolean> {
@@ -15,6 +16,28 @@ class Disk extends Block {
     const raw = await this.fs.readFile(pathname);
 
     return Number(raw) === 1;
+  }
+
+  async partitions() {
+    const children = await this.children();
+    const partitions: Partition[] = [];
+
+    for (const child of children) {
+      const pathname = path.join(this.pathname, child.name);
+      const isPartition = await this.fs.exists(
+        path.join(pathname, "partition"),
+      );
+
+      if (!isPartition) {
+        continue;
+      }
+
+      const partition = new Partition(this.fs, this.pathname, child.name);
+
+      partitions.push(partition);
+    }
+
+    return partitions;
   }
 }
 
