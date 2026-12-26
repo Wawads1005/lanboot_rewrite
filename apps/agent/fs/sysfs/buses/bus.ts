@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { KernelFs } from "@/fs/kernel";
 import { Device } from "@/fs/sysfs/devices/device";
-import { Driver } from "@/fs/sysfs/buses/drivers/driver";
+import { Driver } from "@/fs/sysfs/drivers/driver";
 
 class Bus {
   constructor(

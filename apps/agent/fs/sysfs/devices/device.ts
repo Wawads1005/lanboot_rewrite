@@ -3,6 +3,7 @@ import os from "node:os";
 
 import type { KernelFs } from "@/fs/kernel";
 import { Power } from "@/fs/sysfs/devices/power";
+import { Driver } from "@/fs/sysfs/drivers/driver";
 
 interface DeviceSubsystem {
   type: "bus" | "class";
@@ -155,6 +156,26 @@ class Device {
     return devices;
   }
 
+  async parent() {
+    let { dir: current } = path.parse(this.pathname);
+
+    while (current !== "devices") {
+      const isDevice = await this.fs.exists(path.join(current, "uevent"));
+
+      const { dir, base } = path.parse(current);
+
+      if (isDevice) {
+        const device = new Device(this.fs, dir, base);
+
+        return device;
+      }
+
+      current = dir;
+    }
+
+    return null;
+  }
+
   async deviceId(): Promise<DeviceId | null> {
     const pathname = path.join(this.pathname, "dev");
 
@@ -168,6 +189,29 @@ class Device {
     const deviceId = toDeviceId(raw);
 
     return deviceId;
+  }
+
+  async driver() {
+    const pathname = path.join(this.pathname, "driver");
+
+    const hasDriver = await this.fs.exists(pathname);
+
+    if (!hasDriver) {
+      return null;
+    }
+
+    const stats = await this.fs.lstat(pathname);
+
+    if (stats.node !== "SYMLINK") {
+      return null;
+    }
+
+    const target = await this.fs.readlink(pathname);
+    const { dir, base } = path.parse(target);
+
+    const driver = new Driver(this.fs, dir, base);
+
+    return driver;
   }
 }
 
