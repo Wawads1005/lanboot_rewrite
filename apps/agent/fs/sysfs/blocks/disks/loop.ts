@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { Disk } from "@/fs/sysfs/blocks/disk";
+import { Disk } from "@/fs/sysfs/blocks/disks/disk";
 
 class Loop extends Disk {
   get loop() {

@@ -2,8 +2,11 @@ import path from "node:path";
 
 import { Block } from "@/fs/sysfs/blocks/block";
 import { Partition } from "@/fs/sysfs/blocks/partition";
+import { Queue } from "@/fs/sysfs/blocks/disks/queue";
 
 class Disk extends Block {
+  readonly queue = new Queue(this.fs, this.pathname);
+
   async removable(): Promise<boolean> {
     const pathname = path.join(this.pathname, "removable");
     const raw = await this.fs.readFile(pathname);

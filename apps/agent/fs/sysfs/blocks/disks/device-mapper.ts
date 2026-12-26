@@ -1,4 +1,4 @@
-import { Disk } from "@/fs/sysfs/blocks/disk";
+import { Disk } from "@/fs/sysfs/blocks/disks/disk";
 
 class DeviceMapper extends Disk {}
 

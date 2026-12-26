@@ -1,9 +1,9 @@
 import path from "node:path";
 
 import type { KernelFs } from "@/fs/kernel";
-import { Disk } from "@/fs/sysfs/blocks/disk";
-import { Loop } from "@/fs/sysfs/blocks/loop";
-import { DeviceMapper } from "@/fs/sysfs/blocks/device-mapper";
+import { Disk } from "@/fs/sysfs/blocks/disks/disk";
+import { Loop } from "@/fs/sysfs/blocks/disks/loop";
+import { DeviceMapper } from "@/fs/sysfs/blocks/disks/device-mapper";
 
 class BlockController {
   constructor(private readonly fs: KernelFs) {}
