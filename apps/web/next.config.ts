@@ -13,6 +13,7 @@ const config: NextConfig = {
       },
     },
   },
+  typedRoutes: true,
 };
 
 export default config;

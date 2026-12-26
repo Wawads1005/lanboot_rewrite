@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { cn } from "@lanboot/ui/lib/utils";
 
 import "@lanboot/ui/globals.css";
+import { TooltipProvider } from "@lanboot/ui/components/tooltip";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -24,8 +25,10 @@ function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable,
       )}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="[--header-height:--spacing(16)]">
+        <ThemeProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

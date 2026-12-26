@@ -13,6 +13,7 @@
     "@lanboot/services": "workspace:*",
     "@lanboot/ui": "workspace:*",
     "@lanboot/validator": "workspace:*",
+    "@tanstack/react-table": "^9.3.8",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "next-themes": "catalog:",
